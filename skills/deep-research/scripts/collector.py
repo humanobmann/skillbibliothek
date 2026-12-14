@@ -10,6 +10,7 @@ import os
 import sys
 import json
 import argparse
+import tempfile
 from datetime import datetime, timezone
 
 def get_workspace(base_dir: str = ".research") -> str:
@@ -52,21 +53,25 @@ def add_evidence(ws: str, topic: str, sub_q: str, url: str, raw: str, claim: str
         "verdict": verdict
     }
 
-    item_path = os.path.join(ev_dir, f"{ev_id}.json")
-    with open(item_path, "w", encoding="utf-8") as f:
-        json.dump(item, f, indent=2, ensure_ascii=False)
-    
-    # Update plan count
     plan_path = os.path.join(ws, "plan.json")
+    plan = None
     if os.path.exists(plan_path):
-        try:
-            with open(plan_path, "r", encoding="utf-8") as pf:
-                plan = json.load(pf)
-            plan["evidence_count"] = len(existing_files) + 1
-            with open(plan_path, "w", encoding="utf-8") as pf:
+        with open(plan_path, encoding="utf-8") as pf:
+            plan = json.load(pf)
+        if not isinstance(plan, dict):
+            raise ValueError("Invalid research plan")
+        plan["evidence_count"] = next_num
+
+    item_path = os.path.join(ev_dir, f"{ev_id}.json")
+    with open(item_path, "x", encoding="utf-8") as f:
+        json.dump(item, f, indent=2, ensure_ascii=False)
+
+    if plan is not None:
+        with tempfile.TemporaryDirectory(dir=ws) as staging:
+            pending = os.path.join(staging, "plan.json")
+            with open(pending, "w", encoding="utf-8") as pf:
                 json.dump(plan, pf, indent=2, ensure_ascii=False)
-        except Exception:
-            pass
+            os.replace(pending, plan_path)
 
     print(f"Evidenz {ev_id} gespeichert: {item_path}")
     return ev_id

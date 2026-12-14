@@ -55,9 +55,17 @@ class GhResult:
         self.stderr = stderr
 
 
+def cli_path(name: str, cwd: Path) -> str:
+    path = Path(which(name) or "")
+    if (not path.is_absolute() or cwd.resolve() in path.resolve().parents
+            or path.suffix.lower() in {".cmd", ".bat"}):
+        raise FileNotFoundError(f"Missing or unsafe CLI location for {name}")
+    return str(path)
+
+
 def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
     process = subprocess.run(
-        ["gh", *args],
+        [cli_path("gh", cwd), *args],
         cwd=cwd,
         text=True,
         capture_output=True,
@@ -67,7 +75,7 @@ def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
 
 def run_gh_command_raw(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
     process = subprocess.run(
-        ["gh", *args],
+        [cli_path("gh", cwd), *args],
         cwd=cwd,
         capture_output=True,
     )
@@ -137,7 +145,7 @@ def main() -> int:
 
 def find_git_root(start: Path) -> Path | None:
     result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
+        [cli_path("git", start), "rev-parse", "--show-toplevel"],
         cwd=start,
         text=True,
         capture_output=True,
@@ -506,4 +514,7 @@ def indent_block(text: str, prefix: str = "  ") -> str:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc

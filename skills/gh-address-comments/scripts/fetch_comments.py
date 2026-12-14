@@ -217,7 +217,8 @@ def fetch_all(owner: str, repo: str, number: int) -> dict[str, Any]:
         if not (comments_cursor or reviews_cursor or threads_cursor):
             break
 
-    assert pr_meta is not None
+    if pr_meta is None:
+        raise RuntimeError("Missing pull request metadata")
     return {
         "pull_request": pr_meta,
         "conversation_comments": conversation_comments,

@@ -22,10 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -36,73 +38,73 @@ jobs:
         run: python scripts/build_plugin_bundles.py
 
       - name: Upload build report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: plugin-bundles-report
           path: dist/plugin-bundles-report.json
 
       - name: Upload Research & Verification
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-research
           path: .build/plugin-bundles/skillbibliothek-research
 
       - name: Upload OSINT & Investigations
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-osint
           path: .build/plugin-bundles/skillbibliothek-osint
 
       - name: Upload Social Content
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-social
           path: .build/plugin-bundles/skillbibliothek-social
 
       - name: Upload Design & Visual
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-design
           path: .build/plugin-bundles/skillbibliothek-design
 
       - name: Upload Software Development
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-development
           path: .build/plugin-bundles/skillbibliothek-development
 
       - name: Upload Security & Platform
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-security
           path: .build/plugin-bundles/skillbibliothek-security
 
       - name: Upload Politik Österreich
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-politik-at
           path: .build/plugin-bundles/skillbibliothek-politik-at
 
       - name: Upload Publishing & Writing
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-publishing
           path: .build/plugin-bundles/skillbibliothek-publishing
 
       - name: Upload Automation & Workflows
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-automation
           path: .build/plugin-bundles/skillbibliothek-automation
 
       - name: Upload Danke für nichts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-danke-fuer-nichts
           path: .build/plugin-bundles/skillbibliothek-danke-fuer-nichts
 
       - name: Upload Vereinskommunikation
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: skillbibliothek-verein
           path: .build/plugin-bundles/skillbibliothek-verein

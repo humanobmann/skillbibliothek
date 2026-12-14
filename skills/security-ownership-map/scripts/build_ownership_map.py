@@ -363,7 +363,8 @@ def run_git_log(
         stderr=subprocess.PIPE,
         text=True,
     )
-    assert proc.stdout is not None
+    if proc.stdout is None:
+        raise RuntimeError("Expected piped git output")
 
     batch: list[str] = []
     for line in proc.stdout:

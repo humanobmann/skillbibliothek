@@ -108,7 +108,7 @@ def mac_default_dir() -> Path:
     desktop = Path.home() / "Desktop"
     try:
         proc = subprocess.run(
-            ["defaults", "read", "com.apple.screencapture", "location"],
+            ["/usr/bin/defaults", "read", "com.apple.screencapture", "location"],
             check=False,
             capture_output=True,
             text=True,
@@ -234,7 +234,7 @@ def ensure_macos_permissions() -> None:
         )
     if macos_screen_capture_granted():
         return
-    subprocess.run(["bash", str(MAC_PERM_HELPER)], check=False)
+    subprocess.run(["/bin/bash", str(MAC_PERM_HELPER)], check=False)
     if not macos_screen_capture_granted():
         raise SystemExit(
             "Screen Recording permission is required; enable it in System Settings and retry"
@@ -242,9 +242,8 @@ def ensure_macos_permissions() -> None:
 
 
 def activate_app(app: str) -> None:
-    safe_app = app.replace('"', '\\"')
-    script = f'tell application "{safe_app}" to activate'
-    subprocess.run(["osascript", "-e", script], check=False, capture_output=True, text=True)
+    script = "on run argv\nset targetApp to item 1 of argv\ntell application targetApp to activate\nend run"
+    subprocess.run(["/usr/bin/osascript", "-e", script, app], check=False, capture_output=True, text=True)
 
 
 def macos_window_payload(args: argparse.Namespace, frontmost: bool, include_list: bool) -> dict:
@@ -367,52 +366,58 @@ def capture_macos(
 
 
 def capture_linux(args: argparse.Namespace, output: Path) -> None:
-    scrot = shutil.which("scrot")
-    gnome = shutil.which("gnome-screenshot")
-    imagemagick = shutil.which("import")
-    xdotool = shutil.which("xdotool")
+    def installed(name: str) -> str | None:
+        path = shutil.which(name)
+        if path and Path(path).is_absolute() and Path(path).resolve().parent != Path.cwd():
+            return path
+        return None
+
+    scrot = installed("scrot")
+    gnome = installed("gnome-screenshot")
+    imagemagick = installed("import")
+    xdotool = installed("xdotool")
 
     if args.region is not None:
         x, y, w, h = args.region
         if scrot:
-            run(["scrot", "-a", f"{x},{y},{w},{h}", str(output)])
+            run([scrot, "-a", f"{x},{y},{w},{h}", str(output)])
             return
         if imagemagick:
             geometry = f"{w}x{h}+{x}+{y}"
-            run(["import", "-window", "root", "-crop", geometry, str(output)])
+            run([imagemagick, "-window", "root", "-crop", geometry, str(output)])
             return
         raise SystemExit("region capture requires scrot or ImageMagick (import)")
 
     if args.window_id is not None:
         if imagemagick:
-            run(["import", "-window", str(args.window_id), str(output)])
+            run([imagemagick, "-window", str(args.window_id), str(output)])
             return
         raise SystemExit("window-id capture requires ImageMagick (import)")
 
     if args.active_window:
         if scrot:
-            run(["scrot", "-u", str(output)])
+            run([scrot, "-u", str(output)])
             return
         if gnome:
-            run(["gnome-screenshot", "-w", "-f", str(output)])
+            run([gnome, "-w", "-f", str(output)])
             return
         if imagemagick and xdotool:
             win_id = (
-                subprocess.check_output(["xdotool", "getactivewindow"], text=True)
+                subprocess.check_output([xdotool, "getactivewindow"], text=True)
                 .strip()
             )
-            run(["import", "-window", win_id, str(output)])
+            run([imagemagick, "-window", win_id, str(output)])
             return
         raise SystemExit("active-window capture requires scrot, gnome-screenshot, or import+xdotool")
 
     if scrot:
-        run(["scrot", str(output)])
+        run([scrot, str(output)])
         return
     if gnome:
-        run(["gnome-screenshot", "-f", str(output)])
+        run([gnome, "-f", str(output)])
         return
     if imagemagick:
-        run(["import", "-window", "root", str(output)])
+        run([imagemagick, "-window", "root", str(output)])
         return
     raise SystemExit("no supported screenshot tool found (scrot, gnome-screenshot, or import)")
 
