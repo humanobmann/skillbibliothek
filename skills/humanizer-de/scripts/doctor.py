@@ -20,6 +20,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from cli_output import CliInputError, print_json, print_text, text_for_stdout
+from spell_lint import checked_tool, hunspell_binary
 
 
 SUCCESS_STATUSES = {"ok", "available", "active"}
@@ -217,13 +218,7 @@ def package_checks(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 
 def select_python(root: Path) -> Path:
-    candidates = (
-        root / ".venv" / "bin" / "python",
-        root / ".venv" / "Scripts" / "python.exe",
-    )
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
+    # Keep the caller's interpreter path, including an explicitly activated venv.
     return Path(sys.executable)
 
 
@@ -254,7 +249,7 @@ except Exception as error:
     payload["spacy_error"] = str(error)
 print(json.dumps(payload))
 """
-    probe_result, probe_error = run_command([str(python), "-c", probe])
+    probe_result, probe_error = run_command([str(python), "-I", "-c", probe])
     payload: dict[str, Any] = {}
     if probe_result is not None and probe_result.returncode == 0:
         try:
@@ -315,7 +310,7 @@ print(json.dumps(payload))
 
 
 def hunspell_checks() -> list[dict[str, Any]]:
-    binary = shutil.which("hunspell")
+    binary = hunspell_binary()
     if not binary:
         return [
             check("hunspell", "Hunspell", "missing", required=False),
@@ -376,13 +371,14 @@ def java_binary() -> str | None:
         ]
     )
     for candidate in candidates:
-        if candidate.is_file():
-            return str(candidate)
-    return shutil.which("java")
+        binary = checked_tool(candidate)
+        if binary:
+            return binary
+    return checked_tool(shutil.which("java"))
 
 
 def languagetool_checks() -> list[dict[str, Any]]:
-    binary = shutil.which("languagetool")
+    binary = checked_tool(shutil.which("languagetool"))
     lt_status = "missing"
     lt_version = None
     lt_detail = None

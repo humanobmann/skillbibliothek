@@ -18,10 +18,26 @@ from typing import Any
 PT_TO_MM = 25.4 / 72.0
 
 
+def pdf_tool(name: str) -> str:
+    candidate = shutil.which(name)
+    if not candidate or not Path(candidate).is_absolute():
+        raise FileNotFoundError(name)
+    path = Path(candidate).resolve(strict=True)
+    script = Path(__file__).resolve()
+    if not path.is_file() or path.suffix.lower() in {".cmd", ".bat"}:
+        raise FileNotFoundError(name)
+    if path.parent == Path.cwd().resolve() or script.parents[1] in path.parents:
+        raise FileNotFoundError(name)
+    checkout = script.parent.parent.parent.parent
+    if (checkout / ".git").exists() and checkout in path.parents:
+        raise FileNotFoundError(name)
+    return str(path)
+
+
 def run(command: list[str]) -> str:
-    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=60)
     if result.returncode:
-        return ""
+        raise subprocess.CalledProcessError(result.returncode, command)
     return result.stdout
 
 
@@ -81,20 +97,38 @@ def parse_images(text: str) -> dict[str, Any]:
 
 
 def inspect(path: Path, expected_pages: int | None, trim: tuple[float, float] | None) -> dict[str, Any]:
-    required = [name for name in ("pdfinfo", "pdftotext", "pdffonts", "pdfimages") if not shutil.which(name)]
-    if required:
-        return {"status": "STOP", "errors": ["Fehlende Programme: " + ", ".join(required)]}
+    tools = {}
+    missing = []
+    for name in ("pdfinfo", "pdftotext", "pdffonts", "pdfimages"):
+        try:
+            tools[name] = pdf_tool(name)
+        except (OSError, RuntimeError):
+            missing.append(name)
+    if missing:
+        return {"status": "STOP", "errors": ["Fehlende oder unsichere Programme: " + ", ".join(missing)]}
 
-    info = parse_pdfinfo(run(["pdfinfo", str(path)]))
-    pages = int(info.get("Pages", "0") or 0)
-    size = parse_page_size(info.get("Page size", ""))
+    try:
+        source = path.resolve(strict=True)
+        if not source.is_file():
+            return {"status": "STOP", "errors": ["Keine PDF-Datei."]}
+        filename = str(source)
+        info = parse_pdfinfo(run([tools["pdfinfo"], filename]))
+        pages = int(info.get("Pages", "0"))
+        if pages < 1:
+            return {"status": "STOP", "errors": ["Ungültige Seitenzahl."]}
+        size = parse_page_size(info.get("Page size", ""))
+        text_sample = run([tools["pdftotext"], "-f", "1", "-l", str(min(pages, 25)), filename, "-"])
+        fonts = run([tools["pdffonts"], filename])
+        images = parse_images(run([tools["pdfimages"], "-list", filename]))
+        byte_count = source.stat().st_size
+        digest = sha256(source)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        return {"status": "STOP", "errors": [f"PDF-Prüfung fehlgeschlagen ({type(error).__name__})."]}
     size_mm = [round(size[0] * PT_TO_MM, 3), round(size[1] * PT_TO_MM, 3)] if size else None
-    text_sample = run(["pdftotext", "-f", "1", "-l", str(min(pages, 25)), str(path), "-"])
     font_lines = [
-        line for line in run(["pdffonts", str(path)]).splitlines()
+        line for line in fonts.splitlines()
         if line.strip() and not line.startswith("name") and not set(line.strip()) <= {"-", " "}
     ]
-    images = parse_images(run(["pdfimages", "-list", str(path)]))
     risks: list[str] = []
     warnings: list[str] = []
 
@@ -121,8 +155,8 @@ def inspect(path: Path, expected_pages: int | None, trim: tuple[float, float] | 
     return {
         "status": "STOP" if risks else ("CHECK" if warnings else "READY"),
         "path": str(path),
-        "bytes": path.stat().st_size,
-        "sha256": sha256(path),
+        "bytes": byte_count,
+        "sha256": digest,
         "pages": pages,
         "page_size_mm": size_mm,
         "expected_trim_mm": list(trim) if trim else None,
