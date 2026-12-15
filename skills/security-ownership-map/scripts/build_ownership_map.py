@@ -366,29 +366,44 @@ def run_git_log(
     if until:
         cmd.append(f"--until={until}")
 
+    # Ignore inherited repository selectors, alternate config and transport hooks.
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_PAGER="cat")
     proc = subprocess.Popen(
         cmd,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         text=True,
+        encoding="utf-8",
+        env=env,
     )
-    if proc.stdout is None:
-        raise RuntimeError("Expected piped git output")
+    try:
+        if proc.stdout is None:
+            raise RuntimeError("Expected piped git output")
 
-    batch: list[str] = []
-    for line in proc.stdout:
-        batch.append(line.rstrip("\n"))
-        if line.rstrip("\n") == "---" and len(batch) > 1:
-            yield batch[:-1]
-            batch = ["---"]
+        batch: list[str] = []
+        for line in proc.stdout:
+            batch.append(line.rstrip("\n"))
+            if line.rstrip("\n") == "---" and len(batch) > 1:
+                yield batch[:-1]
+                batch = ["---"]
 
-    if batch:
-        yield batch
+        if batch:
+            yield batch
 
-    stderr = proc.stderr.read() if proc.stderr else ""
-    exit_code = proc.wait()
-    if exit_code != 0:
-        raise RuntimeError(stderr.strip() or "git log failed")
+        if proc.wait() != 0:
+            raise RuntimeError("git log failed")
+    finally:
+        if proc.stdout is not None:
+            proc.stdout.close()
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 def iter_commits(lines: Iterable[list[str]]) -> Iterable[tuple[dict[str, object], list[str]]]:

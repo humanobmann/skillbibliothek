@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import json
 import math
+import os
 import re
 import subprocess
 import shutil
@@ -330,31 +331,46 @@ def iter_commits_from_git(
     if until:
         cmd.append(f"--until={until}")
 
+    # Ignore inherited repository selectors, alternate config and transport hooks.
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_PAGER="cat")
     proc = subprocess.Popen(
         cmd,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         text=True,
+        encoding="utf-8",
+        env=env,
     )
-    if proc.stdout is None:
-        raise RuntimeError("Expected piped git output")
+    try:
+        if proc.stdout is None:
+            raise RuntimeError("Expected piped git output")
 
-    block: list[str] = []
-    for line in proc.stdout:
-        line = line.rstrip("\n")
-        if line == "---":
-            if block:
-                yield from parse_git_block(block)
-                block = []
-        else:
-            block.append(line)
-    if block:
-        yield from parse_git_block(block)
+        block: list[str] = []
+        for line in proc.stdout:
+            line = line.rstrip("\n")
+            if line == "---":
+                if block:
+                    yield from parse_git_block(block)
+                    block = []
+            else:
+                block.append(line)
+        if block:
+            yield from parse_git_block(block)
 
-    stderr = proc.stderr.read() if proc.stderr else ""
-    exit_code = proc.wait()
-    if exit_code != 0:
-        raise RuntimeError(stderr.strip() or "git log failed")
+        if proc.wait() != 0:
+            raise RuntimeError("git log failed")
+    finally:
+        if proc.stdout is not None:
+            proc.stdout.close()
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 def parse_git_block(block: list[str]) -> Iterable[dict[str, object]]:

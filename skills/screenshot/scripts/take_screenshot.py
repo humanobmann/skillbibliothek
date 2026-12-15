@@ -237,10 +237,17 @@ def ensure_macos_permissions() -> None:
 
 
 def activate_app(app: str) -> None:
-    if not app.strip() or app.lstrip().startswith("-") or any(ord(c) < 32 for c in app):
+    if (not app.strip() or app.lstrip().startswith("-") or not app.isprintable()
+            or any(c in app for c in "/\\:") or len(app) > 255):
         raise SystemExit("Invalid application name")
     script = "on run argv\nset targetApp to item 1 of argv\ntell application targetApp to activate\nend run"
-    subprocess.run(["/usr/bin/osascript", "-e", script, app], check=False, capture_output=True, text=True)
+    try:
+        subprocess.run(
+            ["/usr/bin/osascript", "-e", script, app], check=True, capture_output=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise SystemExit("Application activation failed") from None
 
 
 def macos_window_payload(args: argparse.Namespace, frontmost: bool, include_list: bool) -> dict:
