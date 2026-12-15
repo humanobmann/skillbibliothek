@@ -115,7 +115,10 @@ class QltyRegression(unittest.TestCase):
             screen["activate_app"](name)
         args = run.call_args.args[0]
         self.assertEqual(args[0], "/usr/bin/osascript")
-        self.assertEqual(args[-1], name)
+        self.assertEqual(args, ["/usr/bin/osascript", "-e",
+                                'set targetApp to system attribute "CAPTURE_APP_NAME"\n'
+                                'tell application targetApp to activate'])
+        self.assertEqual(run.call_args.kwargs["env"], {"CAPTURE_APP_NAME": name})
         self.assertNotIn(name, args[2])
 
     def test_action_refs_and_credentials(self):

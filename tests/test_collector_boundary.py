@@ -61,16 +61,28 @@ class BoundaryTests(unittest.TestCase):
         self.cli("report", "--ws", str(self.work / "data"), "--out", "summary.md")
         self.assertIn("EVID-0001", Path("summary.md").read_text(encoding="utf-8"))
 
-    def test_application_label_is_only_a_literal_argument(self):
+    def test_application_label_is_literal_data_outside_the_command(self):
         with patch("subprocess.run") as run:
             run.return_value.returncode = 0
             screen["activate_app"]("Example Editor")
             command = run.call_args.args[0]
             self.assertEqual(command[:2], ["/usr/bin/osascript", "-e"])
             self.assertNotIn("Example Editor", command[2])
-            self.assertEqual(command[3:], ["Example Editor"])
+            self.assertEqual(command[3:], [])
+            self.assertEqual(run.call_args.kwargs["env"], {"CAPTURE_APP_NAME": "Example Editor"})
             self.assertTrue(run.call_args.kwargs["check"])
             self.assertGreater(run.call_args.kwargs["timeout"], 0)
+
+    def test_existing_capture_files_are_preserved(self):
+        base = self.work / "capture.png"
+        suffix = self.work / "capture-w1.png"
+        for path in (base, suffix):
+            path.write_bytes(b"fixture")
+        with self.assertRaises(SystemExit):
+            screen["resolve_output_path"](str(base), "temp", "png", "Linux")
+        with self.assertRaises(SystemExit):
+            screen["multi_output_paths"](base, ["w1", "w2"])
+        self.assertEqual(suffix.read_bytes(), b"fixture")
 
     def test_invalid_activation_rejected_and_failure_stops_capture(self):
         with patch("subprocess.run") as run:

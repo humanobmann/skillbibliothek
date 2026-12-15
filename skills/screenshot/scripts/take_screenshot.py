@@ -96,7 +96,7 @@ def write_test_png(path: Path) -> None:
 
 
 def timestamp() -> str:
-    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
 
 
 def default_filename(fmt: str, prefix: str = "screenshot") -> str:
@@ -149,6 +149,13 @@ def ensure_parent(path: Path) -> None:
         pass
 
 
+def check_new_capture(path: Path) -> None:
+    if path.is_symlink() or path.exists():
+        raise SystemExit("Capture destination already exists")
+    if path.parent.is_symlink() or getattr(path.parent, "is_junction", lambda: False)():
+        raise SystemExit("Capture directory is a link")
+
+
 def resolve_output_path(
     requested_path: str | None, mode: str, fmt: str, system: str
 ) -> Path:
@@ -172,6 +179,7 @@ def resolve_output_path(
         raise SystemExit("Unsupported capture file type")
     if system == "Linux" and any(char in str(path) for char in "%$[]"):
         raise SystemExit("Capture filename must not contain command placeholders")
+    check_new_capture(path)
     ensure_parent(path)
     return path
 
@@ -182,6 +190,9 @@ def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
     paths: list[Path] = []
     for suffix in suffixes:
         candidate = base.with_name(f"{base.stem}-{suffix}{base.suffix}")
+        check_new_capture(candidate)
+        if candidate in paths:
+            raise SystemExit("Duplicate capture destination")
         ensure_parent(candidate)
         paths.append(candidate)
     return paths
@@ -240,11 +251,11 @@ def activate_app(app: str) -> None:
     if (not app.strip() or app.lstrip().startswith("-") or not app.isprintable()
             or any(c in app for c in "/\\:") or len(app) > 255):
         raise SystemExit("Invalid application name")
-    script = "on run argv\nset targetApp to item 1 of argv\ntell application targetApp to activate\nend run"
+    script = 'set targetApp to system attribute "CAPTURE_APP_NAME"\ntell application targetApp to activate'
     try:
         subprocess.run(
-            ["/usr/bin/osascript", "-e", script, app], check=True, capture_output=True,
-            timeout=10,
+            ["/usr/bin/osascript", "-e", script], check=True, capture_output=True,
+            env={"CAPTURE_APP_NAME": app}, timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
         raise SystemExit("Application activation failed") from None
