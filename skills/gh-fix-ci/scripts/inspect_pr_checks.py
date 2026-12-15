@@ -57,7 +57,9 @@ class GhResult:
 
 def cli_path(name: str, cwd: Path) -> str:
     path = Path(which(name) or "")
-    if (not path.is_absolute() or cwd.resolve() in path.resolve().parents
+    cwd = cwd.resolve()
+    root = next((p for p in (cwd, *cwd.parents) if (p / ".git").exists()), cwd)
+    if (not path.is_absolute() or path.resolve().is_relative_to(root)
             or path.suffix.lower() in {".cmd", ".bat"}):
         raise FileNotFoundError(f"Missing or unsafe CLI location for {name}")
     return str(path)
@@ -162,18 +164,28 @@ def ensure_gh_available(repo_root: Path) -> bool:
     result = run_gh_command(["auth", "status"], cwd=repo_root)
     if result.returncode == 0:
         return True
-    message = (result.stderr or result.stdout or "").strip()
-    print(message or "Error: gh not authenticated.", file=sys.stderr)
+    print("Error: gh not authenticated.", file=sys.stderr)
     return False
+
+
+SLUG = r"[A-Za-z0-9][A-Za-z0-9-]*/(?!\.{1,2}(?:/|$))[A-Za-z0-9_.-]+"
+ACTION = re.compile(
+    rf"https://github\.com/(?P<slug>{SLUG})/(?:actions/)?runs/(?P<run>[1-9][0-9]*)"
+    r"(?:/job/(?P<job>[1-9][0-9]*))?/?(?:[?#][^\s]*)?"
+)
 
 
 def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
     if pr_value:
-        return pr_value
+        if re.fullmatch(r"[1-9][0-9]*", pr_value):
+            return pr_value
+        match = re.fullmatch(rf"https://github\.com/({SLUG})/pull/([1-9][0-9]*)/?(?:[?#][^\s]*)?", pr_value)
+        if match and match[1].casefold() == (fetch_repo_slug(repo_root) or "").casefold():
+            return match[2]
+        return None
     result = run_gh_command(["pr", "view", "--json", "number"], cwd=repo_root)
     if result.returncode != 0:
-        message = (result.stderr or result.stdout or "").strip()
-        print(message or "Error: unable to resolve PR.", file=sys.stderr)
+        print("Error: unable to resolve PR.", file=sys.stderr)
         return None
     try:
         data = json.loads(result.stdout or "{}")
@@ -181,7 +193,7 @@ def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
         print("Error: unable to parse PR JSON.", file=sys.stderr)
         return None
     number = data.get("number")
-    if not number:
+    if type(number) is not int or number <= 0:
         print("Error: no PR number found.", file=sys.stderr)
         return None
     return str(number)
@@ -259,7 +271,9 @@ def analyze_check(
         "jobId": job_id,
     }
 
-    if run_id is None:
+    match = ACTION.fullmatch(url)
+    if not match or match["slug"].casefold() != (fetch_repo_slug(repo_root) or "").casefold():
+        base.update(runId=None, jobId=None)
         base["status"] = "external"
         base["note"] = "No GitHub Actions run id detected in detailsUrl."
         return base
@@ -294,25 +308,13 @@ def analyze_check(
 
 
 def extract_run_id(url: str) -> str | None:
-    if not url:
-        return None
-    for pattern in (r"/actions/runs/(\d+)", r"/runs/(\d+)"):
-        match = re.search(pattern, url)
-        if match:
-            return match.group(1)
-    return None
+    match = ACTION.fullmatch(url)
+    return match["run"] if match else None
 
 
 def extract_job_id(url: str) -> str | None:
-    if not url:
-        return None
-    match = re.search(r"/actions/runs/\d+/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    match = re.search(r"/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    return None
+    match = ACTION.fullmatch(url)
+    return match["job"] if match else None
 
 
 def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
@@ -372,6 +374,8 @@ def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
 
 
 def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
+    if not re.fullmatch(r"[1-9][0-9]*", job_id):
+        return "", "Invalid job identifier"
     repo_slug = fetch_repo_slug(repo_root)
     if not repo_slug:
         return "", "Error: unable to resolve repository name for job logs."
@@ -394,7 +398,7 @@ def fetch_repo_slug(repo_root: Path) -> str | None:
     except json.JSONDecodeError:
         return None
     name_with_owner = data.get("nameWithOwner")
-    if not name_with_owner:
+    if not isinstance(name_with_owner, str) or not re.fullmatch(SLUG, name_with_owner):
         return None
     return str(name_with_owner)
 

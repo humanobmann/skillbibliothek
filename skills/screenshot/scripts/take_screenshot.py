@@ -15,7 +15,6 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 MAC_PERM_SCRIPT = SCRIPT_DIR / "macos_permissions.swift"
-MAC_PERM_HELPER = SCRIPT_DIR / "ensure_macos_permissions.sh"
 MAC_WINDOW_SCRIPT = SCRIPT_DIR / "macos_window_info.swift"
 MAC_DISPLAY_SCRIPT = SCRIPT_DIR / "macos_display_info.swift"
 TEST_MODE_ENV = "CODEX_SCREENSHOT_TEST_MODE"
@@ -153,28 +152,28 @@ def ensure_parent(path: Path) -> None:
 def resolve_output_path(
     requested_path: str | None, mode: str, fmt: str, system: str
 ) -> Path:
+    formats = {"png", "jpg", "jpeg", "gif", "tiff", "tif", "bmp", "pdf", "webp", "heic"}
+    if fmt.lower() not in formats:
+        raise SystemExit("Unsupported capture format")
     if requested_path:
-        path = Path(requested_path).expanduser()
+        path = Path(requested_path).expanduser().absolute()
         if path.exists() and path.is_dir():
             path = path / default_filename(fmt)
         elif requested_path.endswith(("/", "\\")) and not path.exists():
-            path.mkdir(parents=True, exist_ok=True)
             path = path / default_filename(fmt)
         elif path.suffix == "":
             path = path.with_suffix(f".{fmt}")
-        ensure_parent(path)
-        return path
-
-    if mode == "temp":
-        tmp_dir = Path(tempfile.gettempdir())
-        tmp_path = tmp_dir / default_filename(fmt, prefix="codex-shot")
-        ensure_parent(tmp_path)
-        return tmp_path
-
-    dest_dir = default_dir(system)
-    dest_path = dest_dir / default_filename(fmt)
-    ensure_parent(dest_path)
-    return dest_path
+    elif mode == "temp":
+        path = Path(tempfile.gettempdir()) / default_filename(fmt, prefix="codex-shot")
+    else:
+        path = default_dir(system) / default_filename(fmt)
+    path = path.absolute()
+    if path.suffix.lower()[1:] not in formats:
+        raise SystemExit("Unsupported capture file type")
+    if system == "Linux" and any(char in str(path) for char in "%$[]"):
+        raise SystemExit("Capture filename must not contain command placeholders")
+    ensure_parent(path)
+    return path
 
 
 def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
@@ -198,13 +197,12 @@ def run(cmd: list[str]) -> None:
 
 
 def swift_json(script: Path, extra_args: list[str] | None = None) -> dict:
-    module_cache = Path(tempfile.gettempdir()) / "codex-swift-module-cache"
-    module_cache.mkdir(parents=True, exist_ok=True)
-    cmd = ["swift", "-module-cache-path", str(module_cache), str(script)]
-    if extra_args:
-        cmd.extend(extra_args)
     try:
-        proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+        with tempfile.TemporaryDirectory(prefix="codex-swift-") as module_cache:
+            cmd = ["/usr/bin/swift", "-module-cache-path", module_cache, str(script)]
+            if extra_args:
+                cmd.extend(extra_args)
+            proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
     except FileNotFoundError as exc:
         raise SystemExit("swift not found; install Xcode command line tools") from exc
     except subprocess.CalledProcessError as exc:
@@ -232,9 +230,6 @@ def ensure_macos_permissions() -> None:
         raise SystemExit(
             "screen capture checks are blocked in the sandbox; rerun with escalated permissions"
         )
-    if macos_screen_capture_granted():
-        return
-    subprocess.run(["/bin/bash", str(MAC_PERM_HELPER)], check=False)
     if not macos_screen_capture_granted():
         raise SystemExit(
             "Screen Recording permission is required; enable it in System Settings and retry"
@@ -242,6 +237,8 @@ def ensure_macos_permissions() -> None:
 
 
 def activate_app(app: str) -> None:
+    if not app.strip() or app.lstrip().startswith("-") or any(ord(c) < 32 for c in app):
+        raise SystemExit("Invalid application name")
     script = "on run argv\nset targetApp to item 1 of argv\ntell application targetApp to activate\nend run"
     subprocess.run(["/usr/bin/osascript", "-e", script, app], check=False, capture_output=True, text=True)
 
@@ -350,7 +347,7 @@ def capture_macos(
     window_id: int | None = None,
     display: int | None = None,
 ) -> None:
-    cmd = ["screencapture", "-x", f"-t{args.format}"]
+    cmd = ["/usr/sbin/screencapture", "-x", f"-t{args.format}"]
     if args.interactive:
         cmd.append("-i")
     if display is not None:
@@ -368,7 +365,7 @@ def capture_macos(
 def capture_linux(args: argparse.Namespace, output: Path) -> None:
     def installed(name: str) -> str | None:
         path = shutil.which(name)
-        if path and Path(path).is_absolute() and Path(path).resolve().parent != Path.cwd():
+        if path and Path(path).is_absolute() and not Path(path).resolve().is_relative_to(Path.cwd()):
             return path
         return None
 
@@ -406,6 +403,8 @@ def capture_linux(args: argparse.Namespace, output: Path) -> None:
                 subprocess.check_output([xdotool, "getactivewindow"], text=True)
                 .strip()
             )
+            if not win_id.isascii() or not win_id.isdecimal():
+                raise SystemExit("Invalid active window identifier")
             run([imagemagick, "-window", win_id, str(output)])
             return
         raise SystemExit("active-window capture requires scrot, gnome-screenshot, or import+xdotool")
@@ -473,6 +472,8 @@ def main() -> None:
         help="use interactive selection where the OS tool supports it",
     )
     args = parser.parse_args()
+    if args.window_id is not None and args.window_id < 0:
+        parser.error("window id must be non-negative")
 
     if args.region and args.window_id is not None:
         raise SystemExit("choose either --region or --window-id, not both")

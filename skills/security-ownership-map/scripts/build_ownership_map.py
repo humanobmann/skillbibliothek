@@ -12,6 +12,7 @@ import math
 import os
 import re
 import subprocess
+import shutil
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -340,11 +341,19 @@ def compute_community_owners(
 def run_git_log(
     repo: str, since: str | None, until: str | None, include_merges: bool
 ) -> Iterable[list[str]]:
+    binary = Path(shutil.which("git") or "")
+    target = Path(repo).resolve(strict=True)
+    if (not binary.is_absolute() or binary.suffix.lower() in {".cmd", ".bat"}
+            or binary.resolve().is_relative_to(target)
+            or binary.resolve().is_relative_to(Path.cwd())):
+        raise FileNotFoundError("Missing or unsafe git executable")
     cmd = [
-        "git",
+        str(binary),
         "-C",
-        repo,
+        str(target),
         "log",
+        "--no-ext-diff",
+        "--no-textconv",
         "--name-only",
         "--no-renames",
         "--date=iso-strict",
@@ -353,9 +362,9 @@ def run_git_log(
     if not include_merges:
         cmd.append("--no-merges")
     if since:
-        cmd.extend(["--since", since])
+        cmd.append(f"--since={since}")
     if until:
-        cmd.extend(["--until", until])
+        cmd.append(f"--until={until}")
 
     proc = subprocess.Popen(
         cmd,

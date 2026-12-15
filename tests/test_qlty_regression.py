@@ -11,6 +11,82 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class QltyRegression(unittest.TestCase):
+    def test_comment_cli_rejects_repo_binary_and_redacts_errors(self):
+        helper = runpy.run_path(str(ROOT / "skills/gh-address-comments/scripts/fetch_comments.py"))
+        with patch("shutil.which", return_value=str(ROOT / "gh.exe")), patch("subprocess.run") as run:
+            with self.assertRaises(RuntimeError):
+                helper["_run"](["gh", "auth", "status"])
+            run.assert_not_called()
+        with patch("shutil.which", return_value=str(ROOT.parent / "gh")), patch("subprocess.run") as run:
+            run.return_value.returncode = 1
+            run.return_value.stderr = "private fixture"
+            with self.assertRaises(RuntimeError) as caught:
+                helper["_run"](["gh", "api", "graphql"])
+            self.assertNotIn("private fixture", str(caught.exception))
+
+    def test_ci_never_fetches_foreign_job(self):
+        ci = runpy.run_path(str(ROOT / "skills/gh-fix-ci/scripts/inspect_pr_checks.py"))
+        check = {"detailsUrl": "https://github.com/team/other/actions/runs/42/job/15"}
+        with patch.dict(ci["analyze_check"].__globals__, fetch_repo_slug=lambda _: "team/project"), patch("subprocess.run") as run:
+            data = ci["analyze_check"](check, ROOT, 20, 2)
+            self.assertEqual(data["status"], "external")
+            self.assertIsNone(data["jobId"])
+            self.assertTrue(ci["fetch_job_log"]("../invalid", ROOT)[1])
+            run.assert_not_called()
+
+    def test_graphql_fields_are_literal(self):
+        mod = runpy.run_path(str(ROOT / "skills/gh-address-comments/scripts/fetch_comments.py"))
+        with patch.dict(mod["gh_api_graphql"].__globals__, _run_json=lambda args, stdin: args):
+            args = mod["gh_api_graphql"]("team", "project", 12, "@fixture")
+            for value in ("owner=team", "repo=project", "commentsCursor=@fixture"):
+                self.assertEqual(args[args.index(value)-1], "-f")
+            with self.assertRaises(ValueError):
+                mod["gh_api_graphql"]("team", "project", "@fixture")
+
+    def test_ci_rejects_flags_and_foreign_urls(self):
+        ci = runpy.run_path(str(ROOT / "skills/gh-fix-ci/scripts/inspect_pr_checks.py"))
+        with patch.dict(ci["resolve_pr"].__globals__, fetch_repo_slug=lambda _: "team/project"):
+            for value in ("--help", "https://github.com/team/other/pull/42", "0"):
+                self.assertIsNone(ci["resolve_pr"](value, ROOT))
+            self.assertEqual(ci["resolve_pr"]("https://github.com/team/project/pull/42", ROOT), "42")
+        for value in ("https://example.invalid/team/project/actions/runs/42", "https://github.com/team/project/actions/runs/42x"):
+            self.assertIsNone(ci["extract_run_id"](value))
+        self.assertEqual(ci["extract_job_id"]("https://github.com/team/project/actions/runs/42/job/15?x=1"), "15")
+
+    def test_screen_data_never_requests_permissions(self):
+        screen = runpy.run_path(str(ROOT / "skills/screenshot/scripts/take_screenshot.py"))
+        fn = screen["ensure_macos_permissions"]
+        with patch.dict(fn.__globals__, macos_screen_capture_granted=lambda: False), patch("subprocess.run") as run:
+            with self.assertRaises(SystemExit):
+                fn()
+            run.assert_not_called()
+            with self.assertRaises(SystemExit):
+                screen["activate_app"]("-e")
+            run.assert_not_called()
+
+    def test_capture_path_is_literal(self):
+        screen = runpy.run_path(str(ROOT / "skills/screenshot/scripts/take_screenshot.py"))
+        resolve = screen["resolve_output_path"]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(resolve.__globals__, ensure_parent=lambda _: None):
+                self.assertTrue(resolve("-test.png", "temp", "png", "Linux").is_absolute())
+                for fmt in ("out/png", "../png", "-help"):
+                    with self.assertRaises(SystemExit):
+                        resolve(tmp, "temp", fmt, "Linux")
+                with self.assertRaises(SystemExit):
+                    resolve(str(Path(tmp)/"abc%Y.png"), "temp", "png", "Linux")
+
+    def test_git_log_options(self):
+        for name, function in (("build_ownership_map", "run_git_log"), ("community_maintainers", "iter_commits_from_git")):
+            mod = runpy.run_path(str(ROOT / f"skills/security-ownership-map/scripts/{name}.py"))
+            with patch("shutil.which", return_value=str(ROOT.parent / "git")), patch("subprocess.Popen", side_effect=RuntimeError) as proc:
+                with self.assertRaises(RuntimeError):
+                    list(mod[function](str(ROOT), "2026-01-01", "now", False))
+                args = proc.call_args.args[0]
+                self.assertTrue(Path(args[0]).is_absolute())
+                for option in ("--no-ext-diff", "--no-textconv", "--since=2026-01-01", "--until=now"):
+                    self.assertIn(option, args)
+
     def test_https_and_redirect_policy(self):
         api = runpy.run_path(str(ROOT / "skills/spoe-parlamentsforensik/scripts/parliament_api.py"))
         origin = "https://www.parlament.gv.at"

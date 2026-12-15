@@ -16,6 +16,8 @@ Usage:
 from __future__ import annotations
 
 import json
+import shutil
+from pathlib import Path
 import subprocess
 import sys
 from typing import Any
@@ -93,9 +95,15 @@ query(
 
 
 def _run(cmd: list[str], stdin: str | None = None) -> str:
-    p = subprocess.run(cmd, input=stdin, capture_output=True, text=True)
+    binary = Path(shutil.which("gh") or "")
+    cwd = Path.cwd()
+    root = next((p for p in (cwd, *cwd.parents) if (p / ".git").exists()), cwd)
+    if (cmd[0] != "gh" or not binary.is_absolute() or binary.resolve().is_relative_to(root)
+            or binary.suffix.lower() in {".cmd", ".bat"}):
+        raise RuntimeError("Missing or unsafe GitHub CLI")
+    p = subprocess.run([str(binary), *cmd[1:]], input=stdin, capture_output=True, text=True)
     if p.returncode != 0:
-        raise RuntimeError(f"Command failed: {' '.join(cmd)}\n{p.stderr}")
+        raise RuntimeError(f"GitHub CLI failed with exit code {p.returncode}")
     return p.stdout
 
 
@@ -103,8 +111,8 @@ def _run_json(cmd: list[str], stdin: str | None = None) -> dict[str, Any]:
     out = _run(cmd, stdin=stdin)
     try:
         return json.loads(out)
-    except json.JSONDecodeError as e:
-        raise RuntimeError(f"Failed to parse JSON from command output: {e}\nRaw:\n{out}") from e
+    except json.JSONDecodeError:
+        raise RuntimeError("Invalid JSON from GitHub CLI") from None
 
 
 def _ensure_gh_authenticated() -> None:
@@ -141,28 +149,30 @@ def gh_api_graphql(
     threads_cursor: str | None = None,
 ) -> dict[str, Any]:
     """
-    Call `gh api graphql` using -F variables, avoiding JSON blobs with nulls.
+    Pass GraphQL strings literally, reserving typed fields for the query and number.
     Query is passed via stdin using query=@- to avoid shell newline/quoting issues.
     """
+    if type(number) is not int or number <= 0:
+        raise ValueError("Expected a positive PR number")
     cmd = [
         "gh",
         "api",
         "graphql",
         "-F",
         "query=@-",
-        "-F",
+        "-f",
         f"owner={owner}",
-        "-F",
+        "-f",
         f"repo={repo}",
         "-F",
         f"number={number}",
     ]
     if comments_cursor:
-        cmd += ["-F", f"commentsCursor={comments_cursor}"]
+        cmd += ["-f", f"commentsCursor={comments_cursor}"]
     if reviews_cursor:
-        cmd += ["-F", f"reviewsCursor={reviews_cursor}"]
+        cmd += ["-f", f"reviewsCursor={reviews_cursor}"]
     if threads_cursor:
-        cmd += ["-F", f"threadsCursor={threads_cursor}"]
+        cmd += ["-f", f"threadsCursor={threads_cursor}"]
 
     return _run_json(cmd, stdin=QUERY)
 
@@ -189,7 +199,7 @@ def fetch_all(owner: str, repo: str, number: int) -> dict[str, Any]:
         )
 
         if "errors" in payload and payload["errors"]:
-            raise RuntimeError(f"GitHub GraphQL errors:\n{json.dumps(payload['errors'], indent=2)}")
+            raise RuntimeError("GitHub GraphQL reported errors")
 
         pr = payload["data"]["repository"]["pullRequest"]
         if pr_meta is None:
