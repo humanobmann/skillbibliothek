@@ -25,6 +25,33 @@ class CapturePrivacy(unittest.TestCase):
         with patch("subprocess.run", side_effect=process.TimeoutExpired(["private"], 10)):
             self.assertEqual(screen["mac_default_dir"](), Path.home() / "Desktop")
 
+    def test_invalid_capture_inputs_never_start_a_process(self):
+        target = Path.cwd() / "synthetic.png"
+        with patch("subprocess.run") as run:
+            for opts in (dict(window=-1), dict(window="bad"), dict(display=0),
+                         dict(fmt="unknown"), dict(region=(1, 2, 0, 3))):
+                with self.subTest(opts=opts), self.assertRaises(SystemExit):
+                    screen["run"]("screencapture", target, **opts)
+            with self.assertRaises(SystemExit):
+                screen["run"]("unknown", target)
+            with self.assertRaises(SystemExit):
+                screen["run"]("scrot", Path("relative.png"))
+            run.assert_not_called()
+
+    def test_linux_modes_preserve_literal_arguments(self):
+        target = Path.cwd() / "capture space.png"
+        binaries = {name: str(Path.cwd().parent / name) for name in
+                    ("scrot", "gnome-screenshot", "import")}
+        with patch("shutil.which", side_effect=binaries.get), patch("subprocess.run") as call:
+            for tool, opts, flags in (
+                ("scrot", dict(region=(-10, 0, 5, 6)), ["-a", "-10,0,5,6"]),
+                ("gnome-screenshot", dict(active=True), ["-w", "-f"]),
+                ("import", dict(window=12), ["-window", "12"]),
+                ("import", dict(region=(1, 2, 5, 6)), ["-window", "root", "-crop", "5x6+1+2"]),
+            ):
+                screen["run"](tool, target, **opts)
+                self.assertEqual(call.call_args.args[0], [binaries[tool], *flags, str(target)])
+
     def test_only_boolean_true_grants_access(self):
         for value in (False, None, "false", 1, "true", {}, [True], True):
             with self.subTest(value=value), patch.dict(
@@ -45,16 +72,16 @@ class CapturePrivacy(unittest.TestCase):
     def test_failed_calls_hide_paths_and_helper_data(self):
         for error in (process.CalledProcessError(1, ["private"], stderr="private"),
                       process.TimeoutExpired(["private"], 60)):
-            for name, arg in (("run", ["tool", "private"]), ("swift_json", screen["MAC_WINDOW_SCRIPT"])):
+            for name, arg in (("run", ("screencapture", Path.cwd() / "private.png")), ("swift_json", (screen["MAC_WINDOW_SCRIPT"],))):
                 with self.subTest(name=name, error=type(error)), patch("subprocess.run", side_effect=error):
                     with self.assertRaises(SystemExit) as caught:
-                        screen[name](arg)
+                        screen[name](*arg)
                     self.assertNotIn("private", str(caught.exception))
 
     def test_interactive_selection_preserves_user_timing(self):
         with patch("subprocess.run") as run:
-            screen["run"](["/usr/sbin/screencapture", "-x", "-i", "out.png"])
+            screen["run"]("screencapture", Path.cwd() / "out.png", interactive=True)
             self.assertIsNone(run.call_args.kwargs.get("timeout"))
-            screen["run"](["/usr/sbin/screencapture", "-x", "out.png"])
+            screen["run"]("screencapture", Path.cwd() / "out.png")
             self.assertGreater(run.call_args.kwargs["timeout"], 0)
             self.assertEqual(run.call_args.kwargs["stderr"], process.DEVNULL)

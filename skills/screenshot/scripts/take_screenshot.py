@@ -199,8 +199,61 @@ def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
     return paths
 
 
-def run(cmd: list[str]) -> None:
-    interactive = cmd[0] == "/usr/sbin/screencapture" and "-i" in cmd[1:-1]
+def installed(name: str) -> str | None:
+    path = shutil.which(name)
+    if path and Path(path).is_absolute() and not Path(path).resolve().is_relative_to(Path.cwd()):
+        return path
+    return None
+
+def run(tool: str, output: Path, *, fmt: str = "png", window: int | None = None,
+        display: int | None = None, region: tuple[int, int, int, int] | None = None,
+        active: bool = False, interactive: bool = False) -> None:
+    if tool not in {"screencapture", "scrot", "gnome-screenshot", "import"}:
+        raise SystemExit("Unknown capture tool")
+    if not output.is_absolute() or not str(output).isprintable():
+        raise SystemExit("Invalid capture path")
+    formats = {"png", "jpg", "jpeg", "gif", "tiff", "tif", "bmp", "pdf", "webp", "heic"}
+    if fmt.lower() not in formats or output.suffix[1:].lower() not in formats:
+        raise SystemExit("Unsupported capture format")
+    if tool != "screencapture" and any(char in str(output) for char in "%$[]"):
+        raise SystemExit("Invalid capture filename")
+    for identifier in (window, display):
+        if identifier is not None and (type(identifier) is not int or identifier <= 0):
+            raise SystemExit("Invalid capture identifier")
+    if region is not None:
+        if len(region) != 4 or any(type(n) is not int for n in region) or min(region[2:]) <= 0:
+            raise SystemExit("Invalid region")
+        x, y, w, h = region
+    check_new_capture(output)
+    if tool == "screencapture":
+        cmd = ["/usr/sbin/screencapture", "-x", f"-t{fmt}"]
+        if interactive:
+            cmd.append("-i")
+        if display is not None:
+            cmd.append(f"-D{display}")
+        if window is not None:
+            cmd.append(f"-l{window}")
+        elif region is not None:
+            cmd.append(f"-R{x},{y},{w},{h}")
+    else:
+        binary = installed(tool)
+        if not binary or interactive:
+            raise SystemExit("Unavailable capture tool or mode")
+        cmd = [binary]
+        if tool == "scrot":
+            if region is not None:
+                cmd.extend(["-a", f"{x},{y},{w},{h}"])
+            elif active:
+                cmd.append("-u")
+        elif tool == "gnome-screenshot":
+            if active:
+                cmd.append("-w")
+            cmd.append("-f")
+        else:
+            cmd.extend(["-window", str(window) if window is not None else "root"])
+            if region is not None:
+                cmd.extend(["-crop", f"{w}x{h}{x:+d}{y:+d}"])
+    cmd.append(str(output))
     try:
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        timeout=None if interactive else 60)
@@ -379,56 +432,35 @@ def capture_macos(
     window_id: int | None = None,
     display: int | None = None,
 ) -> None:
-    cmd = ["/usr/sbin/screencapture", "-x", f"-t{args.format}"]
-    if args.interactive:
-        cmd.append("-i")
-    if display is not None:
-        cmd.append(f"-D{display}")
-    effective_window_id = window_id if window_id is not None else args.window_id
-    if effective_window_id is not None:
-        cmd.append(f"-l{effective_window_id}")
-    elif args.region is not None:
-        x, y, w, h = args.region
-        cmd.append(f"-R{x},{y},{w},{h}")
-    cmd.append(str(output))
-    run(cmd)
+    run("screencapture", output, fmt=args.format, interactive=args.interactive,
+        display=display, window=window_id if window_id is not None else args.window_id,
+        region=args.region)
 
 
 def capture_linux(args: argparse.Namespace, output: Path) -> None:
-    def installed(name: str) -> str | None:
-        path = shutil.which(name)
-        if path and Path(path).is_absolute() and not Path(path).resolve().is_relative_to(Path.cwd()):
-            return path
-        return None
-
     scrot = installed("scrot")
     gnome = installed("gnome-screenshot")
     imagemagick = installed("import")
     xdotool = installed("xdotool")
 
     if args.region is not None:
-        x, y, w, h = args.region
-        if scrot:
-            run([scrot, "-a", f"{x},{y},{w},{h}", str(output)])
-            return
-        if imagemagick:
-            geometry = f"{w}x{h}+{x}+{y}"
-            run([imagemagick, "-window", "root", "-crop", geometry, str(output)])
+        if scrot or imagemagick:
+            run("scrot" if scrot else "import", output, region=args.region)
             return
         raise SystemExit("region capture requires scrot or ImageMagick (import)")
 
     if args.window_id is not None:
         if imagemagick:
-            run([imagemagick, "-window", str(args.window_id), str(output)])
+            run("import", output, window=args.window_id)
             return
         raise SystemExit("window-id capture requires ImageMagick (import)")
 
     if args.active_window:
         if scrot:
-            run([scrot, "-u", str(output)])
+            run("scrot", output, active=True)
             return
         if gnome:
-            run([gnome, "-w", "-f", str(output)])
+            run("gnome-screenshot", output, active=True)
             return
         if imagemagick and xdotool:
             try:
@@ -439,18 +471,18 @@ def capture_linux(args: argparse.Namespace, output: Path) -> None:
                 raise SystemExit("Active window lookup failed") from None
             if not win_id.isascii() or not win_id.isdecimal():
                 raise SystemExit("Invalid active window identifier")
-            run([imagemagick, "-window", win_id, str(output)])
+            run("import", output, window=int(win_id))
             return
         raise SystemExit("active-window capture requires scrot, gnome-screenshot, or import+xdotool")
 
     if scrot:
-        run([scrot, str(output)])
+        run("scrot", output)
         return
     if gnome:
-        run([gnome, "-f", str(output)])
+        run("gnome-screenshot", output)
         return
     if imagemagick:
-        run([imagemagick, "-window", "root", str(output)])
+        run("import", output)
         return
     raise SystemExit("no supported screenshot tool found (scrot, gnome-screenshot, or import)")
 
