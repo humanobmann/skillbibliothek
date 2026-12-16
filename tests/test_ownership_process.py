@@ -12,6 +12,19 @@ BLOCK = "---\naaa\n\nname\na@example.invalid\n2026-01-01T00:00:00Z\nname\na@exam
 
 
 class HistoryTests(unittest.TestCase):
+    def test_both_parsers_load_only_the_bundled_git_options(self):
+        helper = str((SCRIPTS / "git_history_options.py").resolve())
+        for module, name in (("build_ownership_map", "run_git_log"),
+                             ("community_maintainers", "iter_commits_from_git")):
+            call = runpy.run_path(str(SCRIPTS / (module + ".py")))[name]
+            with patch("runpy.run_path", wraps=runpy.run_path) as loaded, \
+                    patch("shutil.which", return_value=str(ROOT / "git.exe")), \
+                    patch("subprocess.Popen") as start:
+                with self.assertRaises(FileNotFoundError):
+                    next(call(str(ROOT), None, None, True))
+                loaded.assert_called_once_with(helper)
+                start.assert_not_called()
+
     def cases(self):
         for module, name in (("build_ownership_map", "run_git_log"),
                              ("community_maintainers", "iter_commits_from_git")):
