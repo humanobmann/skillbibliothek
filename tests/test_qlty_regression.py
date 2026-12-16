@@ -4,7 +4,7 @@ import re
 import runpy
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,15 +13,21 @@ ROOT = Path(__file__).resolve().parents[1]
 class QltyRegression(unittest.TestCase):
     def test_comment_cli_rejects_repo_binary_and_redacts_errors(self):
         helper = runpy.run_path(str(ROOT / "skills/gh-address-comments/scripts/fetch_comments.py"))
-        with patch("shutil.which", return_value=str(ROOT / "gh.exe")), patch("subprocess.run") as run:
+        run = AsyncMock()
+        with patch("shutil.which", return_value=str(ROOT / "gh.exe")), patch.dict(
+            helper["_run"].__globals__, _capture=run
+        ):
             with self.assertRaises(RuntimeError):
                 helper["_run"](["gh", "auth", "status"])
             run.assert_not_called()
-        with patch("shutil.which", return_value=str(ROOT.parent / "gh")), patch("subprocess.run") as run:
+        with patch("shutil.which", return_value=str(ROOT.parent / "gh")), patch.dict(
+            helper["_run"].__globals__, _capture=run
+        ):
             run.return_value.returncode = 1
             run.return_value.stderr = "private fixture"
             with self.assertRaises(RuntimeError) as caught:
                 helper["_run"](["gh", "api", "graphql"])
+            run.assert_awaited_once()
             self.assertNotIn("private fixture", str(caught.exception))
 
     def test_ci_never_fetches_foreign_job(self):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import re
 import subprocess
@@ -65,24 +66,72 @@ def cli_path(name: str, cwd: Path) -> str:
     return str(path)
 
 
+CLI_TIMEOUT = 90
+MAX_OUTPUT = 32 * 1024 * 1024
+
+
 def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
-    process = subprocess.run(
-        [cli_path("gh", cwd), *args],
-        cwd=cwd,
-        text=True,
-        capture_output=True,
+    code, data, error = run_gh_command_raw(args, cwd)
+    return GhResult(code, data.decode(errors="replace"), error)
+
+
+class BoundedOutput(asyncio.SubprocessProtocol):
+    def __init__(self):
+        self.done = asyncio.get_running_loop().create_future()
+        self.exited = asyncio.Event()
+        self.channels = {1: bytearray(), 2: bytearray()}
+
+    def process_exited(self):
+        self.exited.set()
+
+    def pipe_data_received(self, fd, data):
+        if self.done.done():
+            return
+        buffer = self.channels[fd]
+        if len(buffer) + len(data) > MAX_OUTPUT:
+            self.done.set_result("GitHub CLI output limit exceeded")
+            return
+        buffer.extend(data)
+
+    def pipe_connection_lost(self, fd, exc):
+        if exc and not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed")
+
+    def connection_lost(self, exc):
+        if not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed" if exc else "")
+
+
+async def capture_gh(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
+    # The deadline covers both exit and EOF, even if a child inherited a pipe.
+    loop = asyncio.get_running_loop()
+    transport, reader = await loop.subprocess_exec(
+        BoundedOutput, cli_path("gh", cwd), *args, cwd=cwd,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )
-    return GhResult(process.returncode, process.stdout, process.stderr)
+    try:
+        error = await asyncio.wait_for(reader.done, CLI_TIMEOUT)
+        if error:
+            return 125, b"", error
+        return (transport.get_returncode(), bytes(reader.channels[1]),
+                reader.channels[2].decode(errors="replace"))
+    except asyncio.TimeoutError:
+        return 124, b"", "GitHub CLI timeout"
+    finally:
+        transport.close()
+        await asyncio.wait_for(reader.exited.wait(), 2)
 
 
 def run_gh_command_raw(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
-    process = subprocess.run(
-        [cli_path("gh", cwd), *args],
-        cwd=cwd,
-        capture_output=True,
-    )
-    stderr = process.stderr.decode(errors="replace")
-    return process.returncode, process.stdout, stderr
+    return asyncio.run(capture_gh(args, cwd))
+
+
+def log_error(message: str) -> str:
+    if is_log_pending_message(message):
+        return "Log still in progress"
+    if message in ("GitHub CLI timeout", "GitHub CLI output limit exceeded"):
+        return message
+    return "GitHub CLI log retrieval failed"
 
 
 def parse_args() -> argparse.Namespace:
@@ -146,12 +195,16 @@ def main() -> int:
 
 
 def find_git_root(start: Path) -> Path | None:
-    result = subprocess.run(
-        [cli_path("git", start), "rev-parse", "--show-toplevel"],
-        cwd=start,
-        text=True,
-        capture_output=True,
-    )
+    try:
+        result = subprocess.run(
+            [cli_path("git", start), "rev-parse", "--show-toplevel"],
+            cwd=start,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+    except subprocess.TimeoutExpired:
+        return None
     if result.returncode != 0:
         return None
     return Path(result.stdout.strip())
@@ -227,11 +280,10 @@ def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
                 cwd=repo_root,
             )
             if result.returncode != 0:
-                message = (result.stderr or result.stdout or "").strip()
-                print(message or "Error: gh pr checks failed.", file=sys.stderr)
+                print("Error: gh pr checks failed.", file=sys.stderr)
                 return None
         else:
-            print(message or "Error: gh pr checks failed.", file=sys.stderr)
+            print("Error: gh pr checks failed.", file=sys.stderr)
             return None
     try:
         data = json.loads(result.stdout or "[]")
@@ -369,7 +421,7 @@ def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
     result = run_gh_command(["run", "view", run_id, "--log"], cwd=repo_root)
     if result.returncode != 0:
         error = (result.stderr or result.stdout or "").strip()
-        return "", error or "gh run view failed"
+        return "", log_error(error)
     return result.stdout, ""
 
 
@@ -383,7 +435,7 @@ def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
     returncode, stdout_bytes, stderr = run_gh_command_raw(["api", endpoint], cwd=repo_root)
     if returncode != 0:
         message = (stderr or stdout_bytes.decode(errors="replace")).strip()
-        return "", message or "gh api job logs failed"
+        return "", log_error(message)
     if is_zip_payload(stdout_bytes):
         return "", "Job logs returned a zip archive; unable to parse."
     return stdout_bytes.decode(errors="replace"), ""

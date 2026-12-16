@@ -15,6 +15,7 @@ Usage:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -115,6 +116,58 @@ query($thread: ID!, $cursor: String!) {
 """
 
 
+CLI_TIMEOUT = 90
+MAX_OUTPUT = 32 * 1024 * 1024
+
+
+class PageReader(asyncio.SubprocessProtocol):
+    def __init__(self):
+        self.done = asyncio.get_running_loop().create_future()
+        self.exited = asyncio.Event()
+        self.output = bytearray()
+
+    def process_exited(self):
+        self.exited.set()
+
+    def pipe_data_received(self, fd, data):
+        if self.done.done():
+            return
+        if len(self.output) + len(data) > MAX_OUTPUT:
+            self.done.set_result("GitHub CLI output limit exceeded")
+            return
+        self.output.extend(data)
+
+    def pipe_connection_lost(self, fd, exc):
+        if exc and not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed")
+
+    def connection_lost(self, exc):
+        if not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed" if exc else "")
+
+
+async def _capture(argv: list[str], stdin: str | None):
+    loop = asyncio.get_running_loop()
+    transport, reader = await loop.subprocess_exec(
+        PageReader, *argv, stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
+    try:
+        if stdin is not None:
+            pipe = transport.get_pipe_transport(0)
+            pipe.write(stdin.encode())
+            pipe.close()
+        error = await asyncio.wait_for(reader.done, CLI_TIMEOUT)
+        if error:
+            raise RuntimeError(error)
+        return subprocess.CompletedProcess(argv, transport.get_returncode(), reader.output.decode())
+    except asyncio.TimeoutError:
+        raise RuntimeError("GitHub CLI timeout") from None
+    finally:
+        transport.close()
+        await asyncio.wait_for(reader.exited.wait(), 2)
+
+
 def _run(cmd: list[str], stdin: str | None = None) -> str:
     binary = Path(shutil.which("gh") or "")
     cwd = Path.cwd()
@@ -122,7 +175,10 @@ def _run(cmd: list[str], stdin: str | None = None) -> str:
     if (cmd[0] != "gh" or not binary.is_absolute() or binary.resolve().is_relative_to(root)
             or binary.suffix.lower() in {".cmd", ".bat"}):
         raise RuntimeError("Missing or unsafe GitHub CLI")
-    p = subprocess.run([str(binary), *cmd[1:]], input=stdin, capture_output=True, text=True)
+    try:
+        p = asyncio.run(_capture([str(binary), *cmd[1:]], stdin))
+    except (OSError, UnicodeError, asyncio.TimeoutError):
+        raise RuntimeError("GitHub CLI unavailable") from None
     if p.returncode != 0:
         raise RuntimeError(f"GitHub CLI failed with exit code {p.returncode}")
     return p.stdout
