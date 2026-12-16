@@ -108,6 +108,7 @@ def mac_default_dir() -> Path:
     try:
         proc = subprocess.run(
             ["/usr/bin/defaults", "read", "com.apple.screencapture", "location"],
+            timeout=10,
             check=False,
             capture_output=True,
             text=True,
@@ -115,7 +116,7 @@ def mac_default_dir() -> Path:
         location = proc.stdout.strip()
         if location:
             return Path(location).expanduser()
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired, UnicodeError):
         pass
     return desktop
 
@@ -199,12 +200,21 @@ def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
 
 
 def run(cmd: list[str]) -> None:
+    interactive = cmd[0] == "/usr/sbin/screencapture" and "-i" in cmd[1:-1]
     try:
-        subprocess.run(cmd, check=True)
-    except FileNotFoundError as exc:
-        raise SystemExit(f"required command not found: {cmd[0]}") from exc
-    except subprocess.CalledProcessError as exc:
-        raise SystemExit(f"command failed ({exc.returncode}): {' '.join(cmd)}") from exc
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=None if interactive else 60)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("Capture timed out") from None
+    except (OSError, subprocess.CalledProcessError):
+        raise SystemExit("Capture command failed") from None
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate helper field")
+    return fields
 
 
 def swift_json(script: Path, extra_args: list[str] | None = None) -> dict:
@@ -213,27 +223,31 @@ def swift_json(script: Path, extra_args: list[str] | None = None) -> dict:
             cmd = ["/usr/bin/swift", "-module-cache-path", module_cache, str(script)]
             if extra_args:
                 cmd.extend(extra_args)
-            proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+            proc = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=90)
     except FileNotFoundError as exc:
         raise SystemExit("swift not found; install Xcode command line tools") from exc
     except subprocess.CalledProcessError as exc:
         stderr = (exc.stderr or "").strip()
         if "ModuleCache" in stderr and "Operation not permitted" in stderr:
             raise SystemExit(
-                "swift needs module-cache access; rerun with escalated permissions"
-            ) from exc
-        msg = stderr or (exc.stdout or "").strip() or "swift helper failed"
-        raise SystemExit(msg) from exc
+                "Swift module cache is unavailable"
+            ) from None
+        raise SystemExit("Swift helper failed") from None
+    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+        raise SystemExit("Swift helper unavailable") from None
     try:
-        return json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise SystemExit(f"swift helper returned invalid JSON: {proc.stdout.strip()}") from exc
+        payload = json.loads(proc.stdout, object_pairs_hook=unique_fields)
+        if not isinstance(payload, dict):
+            raise ValueError("Expected object")
+        return payload
+    except (ValueError, RecursionError):
+        raise SystemExit("Swift helper returned invalid JSON") from None
 
 
 def macos_screen_capture_granted(request: bool = False) -> bool:
     args = ["--request"] if request else []
     payload = swift_json(MAC_PERM_SCRIPT, args)
-    return bool(payload.get("screenCapture"))
+    return payload.get("screenCapture") is True
 
 
 def ensure_macos_permissions() -> None:
@@ -417,10 +431,12 @@ def capture_linux(args: argparse.Namespace, output: Path) -> None:
             run([gnome, "-w", "-f", str(output)])
             return
         if imagemagick and xdotool:
-            win_id = (
-                subprocess.check_output([xdotool, "getactivewindow"], text=True)
-                .strip()
-            )
+            try:
+                win_id = subprocess.check_output(
+                    [xdotool, "getactivewindow"], text=True, stderr=subprocess.DEVNULL, timeout=10
+                ).strip()
+            except (OSError, subprocess.SubprocessError, UnicodeError):
+                raise SystemExit("Active window lookup failed") from None
             if not win_id.isascii() or not win_id.isdecimal():
                 raise SystemExit("Invalid active window identifier")
             run([imagemagick, "-window", win_id, str(output)])
