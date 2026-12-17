@@ -63,7 +63,7 @@ DEFAULT_COCHANGE_EXCLUDES = [
 ]
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(*, runner: bool = False) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Build ownership graphs and security ownership summaries from git history."
     )
@@ -92,12 +92,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Include merge commits (excluded by default)",
     )
-    parser.add_argument(
-        "--half-life-days",
-        type=float,
-        default=180.0,
-        help="Half life for recency weighting",
-    )
+    parser.set_defaults(half_life_days=180.0)
+    if not runner:
+        parser.add_argument(
+            "--half-life-days",
+            type=float,
+            help="Half life for recency weighting",
+        )
     parser.add_argument(
         "--sensitive-config",
         default=None,
@@ -121,12 +122,13 @@ def parse_args() -> argparse.Namespace:
         default=365,
         help="Days since last touch to consider stale",
     )
-    parser.add_argument(
-        "--min-touches",
-        type=int,
-        default=1,
-        help="Minimum touches to keep an edge",
-    )
+    parser.set_defaults(min_touches=1)
+    if not runner:
+        parser.add_argument(
+            "--min-touches",
+            type=int,
+            help="Minimum touches to keep an edge",
+        )
     parser.add_argument(
         "--emit-commits",
         action="store_true",
@@ -188,12 +190,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Emit ownership.graphml (requires networkx)",
     )
-    parser.add_argument(
-        "--max-community-files",
-        type=int,
-        default=50,
-        help="Max files listed per community",
-    )
+    parser.set_defaults(max_community_files=50)
+    if not runner:
+        parser.add_argument(
+            "--max-community-files",
+            type=int,
+            help="Max files listed per community",
+        )
     parser.add_argument(
         "--community-top-owners",
         type=int,
@@ -416,6 +419,11 @@ def write_csv(path: Path, header: list[str], rows: Iterable[list[str]]) -> None:
         writer.writerow(header)
         for row in rows:
             writer.writerow(row)
+
+
+def add_community_metadata(data: dict, communities: list) -> None:
+    # NetworkX can return an alias of graph.graph. GraphML requires scalars.
+    data["graph"] = {**data.get("graph", {}), "community_maintainers": communities}
 
 
 def build_ownership_map(args: argparse.Namespace) -> Path:
@@ -921,8 +929,7 @@ def build_ownership_map(args: argparse.Namespace) -> Path:
                         pass
                     else:
                         data = json_graph.node_link_data(graph_for_json, edges="edges")
-                        data.setdefault("graph", {})
-                        data["graph"]["community_maintainers"] = community_metadata
+                        add_community_metadata(data, community_metadata)
                         json_name = (
                             "cochange.graph.json"
                             if graph_for_json is graph_cochange
@@ -940,8 +947,9 @@ def build_ownership_map(args: argparse.Namespace) -> Path:
     return out_dir
 
 
-def main() -> int:
-    args = parse_args()
+def main(args: argparse.Namespace | None = None) -> int:
+    if args is None:
+        args = parse_args()
     try:
         out_dir = build_ownership_map(args)
     except RuntimeError as exc:
