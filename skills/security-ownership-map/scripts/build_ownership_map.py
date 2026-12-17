@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import runpy
 import subprocess
 import sys
 from collections import defaultdict
@@ -62,7 +63,7 @@ DEFAULT_COCHANGE_EXCLUDES = [
 ]
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(*, runner: bool = False) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Build ownership graphs and security ownership summaries from git history."
     )
@@ -91,12 +92,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Include merge commits (excluded by default)",
     )
-    parser.add_argument(
-        "--half-life-days",
-        type=float,
-        default=180.0,
-        help="Half life for recency weighting",
-    )
+    parser.set_defaults(half_life_days=180.0)
+    if not runner:
+        parser.add_argument(
+            "--half-life-days",
+            type=float,
+            help="Half life for recency weighting",
+        )
     parser.add_argument(
         "--sensitive-config",
         default=None,
@@ -120,12 +122,13 @@ def parse_args() -> argparse.Namespace:
         default=365,
         help="Days since last touch to consider stale",
     )
-    parser.add_argument(
-        "--min-touches",
-        type=int,
-        default=1,
-        help="Minimum touches to keep an edge",
-    )
+    parser.set_defaults(min_touches=1)
+    if not runner:
+        parser.add_argument(
+            "--min-touches",
+            type=int,
+            help="Minimum touches to keep an edge",
+        )
     parser.add_argument(
         "--emit-commits",
         action="store_true",
@@ -187,12 +190,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Emit ownership.graphml (requires networkx)",
     )
-    parser.add_argument(
-        "--max-community-files",
-        type=int,
-        default=50,
-        help="Max files listed per community",
-    )
+    parser.set_defaults(max_community_files=50)
+    if not runner:
+        parser.add_argument(
+            "--max-community-files",
+            type=int,
+            help="Max files listed per community",
+        )
     parser.add_argument(
         "--community-top-owners",
         type=int,
@@ -340,45 +344,44 @@ def compute_community_owners(
 def run_git_log(
     repo: str, since: str | None, until: str | None, include_merges: bool
 ) -> Iterable[list[str]]:
-    cmd = [
-        "git",
-        "-C",
-        repo,
-        "log",
-        "--name-only",
-        "--no-renames",
-        "--date=iso-strict",
-        "--format=---%n%H%n%P%n%an%n%ae%n%ad%n%cn%n%ce%n%cd",
-    ]
-    if not include_merges:
-        cmd.append("--no-merges")
-    if since:
-        cmd.extend(["--since", since])
-    if until:
-        cmd.extend(["--until", until])
-
+    # Load the sibling by absolute path, including when launched outside this skill.
+    options = runpy.run_path(str(Path(__file__).resolve().with_name("git_history_options.py")))
+    cmd, env = options["history_options"](repo, since, until, include_merges)
     proc = subprocess.Popen(
         cmd,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         text=True,
+        encoding="utf-8",
+        env=env,
     )
-    assert proc.stdout is not None
+    try:
+        if proc.stdout is None:
+            raise RuntimeError("Expected piped git output")
 
-    batch: list[str] = []
-    for line in proc.stdout:
-        batch.append(line.rstrip("\n"))
-        if line.rstrip("\n") == "---" and len(batch) > 1:
-            yield batch[:-1]
-            batch = ["---"]
+        batch: list[str] = []
+        for line in proc.stdout:
+            batch.append(line.rstrip("\n"))
+            if line.rstrip("\n") == "---" and len(batch) > 1:
+                yield batch[:-1]
+                batch = ["---"]
 
-    if batch:
-        yield batch
+        if batch:
+            yield batch
 
-    stderr = proc.stderr.read() if proc.stderr else ""
-    exit_code = proc.wait()
-    if exit_code != 0:
-        raise RuntimeError(stderr.strip() or "git log failed")
+        if proc.wait() != 0:
+            raise RuntimeError("git log failed")
+    finally:
+        if proc.stdout is not None:
+            proc.stdout.close()
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 def iter_commits(lines: Iterable[list[str]]) -> Iterable[tuple[dict[str, object], list[str]]]:
@@ -416,6 +419,11 @@ def write_csv(path: Path, header: list[str], rows: Iterable[list[str]]) -> None:
         writer.writerow(header)
         for row in rows:
             writer.writerow(row)
+
+
+def add_community_metadata(data: dict, communities: list) -> None:
+    # NetworkX can return an alias of graph.graph. GraphML requires scalars.
+    data["graph"] = {**data.get("graph", {}), "community_maintainers": communities}
 
 
 def build_ownership_map(args: argparse.Namespace) -> Path:
@@ -921,8 +929,7 @@ def build_ownership_map(args: argparse.Namespace) -> Path:
                         pass
                     else:
                         data = json_graph.node_link_data(graph_for_json, edges="edges")
-                        data.setdefault("graph", {})
-                        data["graph"]["community_maintainers"] = community_metadata
+                        add_community_metadata(data, community_metadata)
                         json_name = (
                             "cochange.graph.json"
                             if graph_for_json is graph_cochange
@@ -940,8 +947,9 @@ def build_ownership_map(args: argparse.Namespace) -> Path:
     return out_dir
 
 
-def main() -> int:
-    args = parse_args()
+def main(args: argparse.Namespace | None = None) -> int:
+    if args is None:
+        args = parse_args()
     try:
         out_dir = build_ownership_map(args)
     except RuntimeError as exc:

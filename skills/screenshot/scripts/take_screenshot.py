@@ -15,7 +15,6 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 MAC_PERM_SCRIPT = SCRIPT_DIR / "macos_permissions.swift"
-MAC_PERM_HELPER = SCRIPT_DIR / "ensure_macos_permissions.sh"
 MAC_WINDOW_SCRIPT = SCRIPT_DIR / "macos_window_info.swift"
 MAC_DISPLAY_SCRIPT = SCRIPT_DIR / "macos_display_info.swift"
 TEST_MODE_ENV = "CODEX_SCREENSHOT_TEST_MODE"
@@ -97,7 +96,7 @@ def write_test_png(path: Path) -> None:
 
 
 def timestamp() -> str:
-    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
 
 
 def default_filename(fmt: str, prefix: str = "screenshot") -> str:
@@ -108,7 +107,8 @@ def mac_default_dir() -> Path:
     desktop = Path.home() / "Desktop"
     try:
         proc = subprocess.run(
-            ["defaults", "read", "com.apple.screencapture", "location"],
+            ["/usr/bin/defaults", "read", "com.apple.screencapture", "location"],
+            timeout=10,
             check=False,
             capture_output=True,
             text=True,
@@ -116,7 +116,7 @@ def mac_default_dir() -> Path:
         location = proc.stdout.strip()
         if location:
             return Path(location).expanduser()
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired, UnicodeError):
         pass
     return desktop
 
@@ -150,31 +150,39 @@ def ensure_parent(path: Path) -> None:
         pass
 
 
+def check_new_capture(path: Path) -> None:
+    if path.is_symlink() or path.exists():
+        raise SystemExit("Capture destination already exists")
+    if path.parent.is_symlink() or getattr(path.parent, "is_junction", lambda: False)():
+        raise SystemExit("Capture directory is a link")
+
+
 def resolve_output_path(
     requested_path: str | None, mode: str, fmt: str, system: str
 ) -> Path:
+    formats = {"png", "jpg", "jpeg", "gif", "tiff", "tif", "bmp", "pdf", "webp", "heic"}
+    if fmt.lower() not in formats:
+        raise SystemExit("Unsupported capture format")
     if requested_path:
-        path = Path(requested_path).expanduser()
+        path = Path(requested_path).expanduser().absolute()
         if path.exists() and path.is_dir():
             path = path / default_filename(fmt)
         elif requested_path.endswith(("/", "\\")) and not path.exists():
-            path.mkdir(parents=True, exist_ok=True)
             path = path / default_filename(fmt)
         elif path.suffix == "":
             path = path.with_suffix(f".{fmt}")
-        ensure_parent(path)
-        return path
-
-    if mode == "temp":
-        tmp_dir = Path(tempfile.gettempdir())
-        tmp_path = tmp_dir / default_filename(fmt, prefix="codex-shot")
-        ensure_parent(tmp_path)
-        return tmp_path
-
-    dest_dir = default_dir(system)
-    dest_path = dest_dir / default_filename(fmt)
-    ensure_parent(dest_path)
-    return dest_path
+    elif mode == "temp":
+        path = Path(tempfile.gettempdir()) / default_filename(fmt, prefix="codex-shot")
+    else:
+        path = default_dir(system) / default_filename(fmt)
+    path = path.absolute()
+    if path.suffix.lower()[1:] not in formats:
+        raise SystemExit("Unsupported capture file type")
+    if system == "Linux" and any(char in str(path) for char in "%$[]"):
+        raise SystemExit("Capture filename must not contain command placeholders")
+    check_new_capture(path)
+    ensure_parent(path)
+    return path
 
 
 def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
@@ -183,48 +191,116 @@ def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
     paths: list[Path] = []
     for suffix in suffixes:
         candidate = base.with_name(f"{base.stem}-{suffix}{base.suffix}")
+        check_new_capture(candidate)
+        if candidate in paths:
+            raise SystemExit("Duplicate capture destination")
         ensure_parent(candidate)
         paths.append(candidate)
     return paths
 
 
-def run(cmd: list[str]) -> None:
+def installed(name: str) -> str | None:
+    path = shutil.which(name)
+    if path and Path(path).is_absolute() and not Path(path).resolve().is_relative_to(Path.cwd()):
+        return path
+    return None
+
+def run(tool: str, output: Path, *, fmt: str = "png", window: int | None = None,
+        display: int | None = None, region: tuple[int, int, int, int] | None = None,
+        active: bool = False, interactive: bool = False) -> None:
+    if tool not in {"screencapture", "scrot", "gnome-screenshot", "import"}:
+        raise SystemExit("Unknown capture tool")
+    if not output.is_absolute() or not str(output).isprintable():
+        raise SystemExit("Invalid capture path")
+    formats = {"png", "jpg", "jpeg", "gif", "tiff", "tif", "bmp", "pdf", "webp", "heic"}
+    if fmt.lower() not in formats or output.suffix[1:].lower() not in formats:
+        raise SystemExit("Unsupported capture format")
+    if tool != "screencapture" and any(char in str(output) for char in "%$[]"):
+        raise SystemExit("Invalid capture filename")
+    for identifier in (window, display):
+        if identifier is not None and (type(identifier) is not int or identifier <= 0):
+            raise SystemExit("Invalid capture identifier")
+    if region is not None:
+        if len(region) != 4 or any(type(n) is not int for n in region) or min(region[2:]) <= 0:
+            raise SystemExit("Invalid region")
+        x, y, w, h = region
+    check_new_capture(output)
+    if tool == "screencapture":
+        cmd = ["/usr/sbin/screencapture", "-x", f"-t{fmt}"]
+        if interactive:
+            cmd.append("-i")
+        if display is not None:
+            cmd.append(f"-D{display}")
+        if window is not None:
+            cmd.append(f"-l{window}")
+        elif region is not None:
+            cmd.append(f"-R{x},{y},{w},{h}")
+    else:
+        binary = installed(tool)
+        if not binary or interactive:
+            raise SystemExit("Unavailable capture tool or mode")
+        cmd = [binary]
+        if tool == "scrot":
+            if region is not None:
+                cmd.extend(["-a", f"{x},{y},{w},{h}"])
+            elif active:
+                cmd.append("-u")
+        elif tool == "gnome-screenshot":
+            if active:
+                cmd.append("-w")
+            cmd.append("-f")
+        else:
+            cmd.extend(["-window", str(window) if window is not None else "root"])
+            if region is not None:
+                cmd.extend(["-crop", f"{w}x{h}{x:+d}{y:+d}"])
+    cmd.append(str(output))
     try:
-        subprocess.run(cmd, check=True)
-    except FileNotFoundError as exc:
-        raise SystemExit(f"required command not found: {cmd[0]}") from exc
-    except subprocess.CalledProcessError as exc:
-        raise SystemExit(f"command failed ({exc.returncode}): {' '.join(cmd)}") from exc
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=None if interactive else 60)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("Capture timed out") from None
+    except (OSError, subprocess.CalledProcessError):
+        raise SystemExit("Capture command failed") from None
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate helper field")
+    return fields
 
 
 def swift_json(script: Path, extra_args: list[str] | None = None) -> dict:
-    module_cache = Path(tempfile.gettempdir()) / "codex-swift-module-cache"
-    module_cache.mkdir(parents=True, exist_ok=True)
-    cmd = ["swift", "-module-cache-path", str(module_cache), str(script)]
-    if extra_args:
-        cmd.extend(extra_args)
     try:
-        proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+        with tempfile.TemporaryDirectory(prefix="codex-swift-") as module_cache:
+            cmd = ["/usr/bin/swift", "-module-cache-path", module_cache, str(script)]
+            if extra_args:
+                cmd.extend(extra_args)
+            proc = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=90)
     except FileNotFoundError as exc:
         raise SystemExit("swift not found; install Xcode command line tools") from exc
     except subprocess.CalledProcessError as exc:
         stderr = (exc.stderr or "").strip()
         if "ModuleCache" in stderr and "Operation not permitted" in stderr:
             raise SystemExit(
-                "swift needs module-cache access; rerun with escalated permissions"
-            ) from exc
-        msg = stderr or (exc.stdout or "").strip() or "swift helper failed"
-        raise SystemExit(msg) from exc
+                "Swift module cache is unavailable"
+            ) from None
+        raise SystemExit("Swift helper failed") from None
+    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+        raise SystemExit("Swift helper unavailable") from None
     try:
-        return json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise SystemExit(f"swift helper returned invalid JSON: {proc.stdout.strip()}") from exc
+        payload = json.loads(proc.stdout, object_pairs_hook=unique_fields)
+        if not isinstance(payload, dict):
+            raise ValueError("Expected object")
+        return payload
+    except (ValueError, RecursionError):
+        raise SystemExit("Swift helper returned invalid JSON") from None
 
 
 def macos_screen_capture_granted(request: bool = False) -> bool:
     args = ["--request"] if request else []
     payload = swift_json(MAC_PERM_SCRIPT, args)
-    return bool(payload.get("screenCapture"))
+    return payload.get("screenCapture") is True
 
 
 def ensure_macos_permissions() -> None:
@@ -232,9 +308,6 @@ def ensure_macos_permissions() -> None:
         raise SystemExit(
             "screen capture checks are blocked in the sandbox; rerun with escalated permissions"
         )
-    if macos_screen_capture_granted():
-        return
-    subprocess.run(["bash", str(MAC_PERM_HELPER)], check=False)
     if not macos_screen_capture_granted():
         raise SystemExit(
             "Screen Recording permission is required; enable it in System Settings and retry"
@@ -242,9 +315,17 @@ def ensure_macos_permissions() -> None:
 
 
 def activate_app(app: str) -> None:
-    safe_app = app.replace('"', '\\"')
-    script = f'tell application "{safe_app}" to activate'
-    subprocess.run(["osascript", "-e", script], check=False, capture_output=True, text=True)
+    if (not app.strip() or app.lstrip().startswith("-") or not app.isprintable()
+            or any(c in app for c in "/\\:") or len(app) > 255):
+        raise SystemExit("Invalid application name")
+    script = 'set targetApp to system attribute "CAPTURE_APP_NAME"\ntell application targetApp to activate'
+    try:
+        subprocess.run(
+            ["/usr/bin/osascript", "-e", script], check=True, capture_output=True,
+            env={"CAPTURE_APP_NAME": app}, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise SystemExit("Application activation failed") from None
 
 
 def macos_window_payload(args: argparse.Namespace, frontmost: bool, include_list: bool) -> dict:
@@ -351,68 +432,57 @@ def capture_macos(
     window_id: int | None = None,
     display: int | None = None,
 ) -> None:
-    cmd = ["screencapture", "-x", f"-t{args.format}"]
-    if args.interactive:
-        cmd.append("-i")
-    if display is not None:
-        cmd.append(f"-D{display}")
-    effective_window_id = window_id if window_id is not None else args.window_id
-    if effective_window_id is not None:
-        cmd.append(f"-l{effective_window_id}")
-    elif args.region is not None:
-        x, y, w, h = args.region
-        cmd.append(f"-R{x},{y},{w},{h}")
-    cmd.append(str(output))
-    run(cmd)
+    run("screencapture", output, fmt=args.format, interactive=args.interactive,
+        display=display, window=window_id if window_id is not None else args.window_id,
+        region=args.region)
 
 
 def capture_linux(args: argparse.Namespace, output: Path) -> None:
-    scrot = shutil.which("scrot")
-    gnome = shutil.which("gnome-screenshot")
-    imagemagick = shutil.which("import")
-    xdotool = shutil.which("xdotool")
+    scrot = installed("scrot")
+    gnome = installed("gnome-screenshot")
+    imagemagick = installed("import")
+    xdotool = installed("xdotool")
 
     if args.region is not None:
-        x, y, w, h = args.region
-        if scrot:
-            run(["scrot", "-a", f"{x},{y},{w},{h}", str(output)])
-            return
-        if imagemagick:
-            geometry = f"{w}x{h}+{x}+{y}"
-            run(["import", "-window", "root", "-crop", geometry, str(output)])
+        if scrot or imagemagick:
+            run("scrot" if scrot else "import", output, region=args.region)
             return
         raise SystemExit("region capture requires scrot or ImageMagick (import)")
 
     if args.window_id is not None:
         if imagemagick:
-            run(["import", "-window", str(args.window_id), str(output)])
+            run("import", output, window=args.window_id)
             return
         raise SystemExit("window-id capture requires ImageMagick (import)")
 
     if args.active_window:
         if scrot:
-            run(["scrot", "-u", str(output)])
+            run("scrot", output, active=True)
             return
         if gnome:
-            run(["gnome-screenshot", "-w", "-f", str(output)])
+            run("gnome-screenshot", output, active=True)
             return
         if imagemagick and xdotool:
-            win_id = (
-                subprocess.check_output(["xdotool", "getactivewindow"], text=True)
-                .strip()
-            )
-            run(["import", "-window", win_id, str(output)])
+            try:
+                win_id = subprocess.check_output(
+                    [xdotool, "getactivewindow"], text=True, stderr=subprocess.DEVNULL, timeout=10
+                ).strip()
+            except (OSError, subprocess.SubprocessError, UnicodeError):
+                raise SystemExit("Active window lookup failed") from None
+            if not win_id.isascii() or not win_id.isdecimal():
+                raise SystemExit("Invalid active window identifier")
+            run("import", output, window=int(win_id))
             return
         raise SystemExit("active-window capture requires scrot, gnome-screenshot, or import+xdotool")
 
     if scrot:
-        run(["scrot", str(output)])
+        run("scrot", output)
         return
     if gnome:
-        run(["gnome-screenshot", "-f", str(output)])
+        run("gnome-screenshot", output)
         return
     if imagemagick:
-        run(["import", "-window", "root", str(output)])
+        run("import", output)
         return
     raise SystemExit("no supported screenshot tool found (scrot, gnome-screenshot, or import)")
 
@@ -468,6 +538,8 @@ def main() -> None:
         help="use interactive selection where the OS tool supports it",
     )
     args = parser.parse_args()
+    if args.window_id is not None and args.window_id < 0:
+        parser.error("window id must be non-negative")
 
     if args.region and args.window_id is not None:
         raise SystemExit("choose either --region or --window-id, not both")

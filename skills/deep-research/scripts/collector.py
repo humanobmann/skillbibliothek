@@ -10,16 +10,53 @@ import os
 import sys
 import json
 import argparse
+import tempfile
+import stat
+from pathlib import Path
 from datetime import datetime, timezone
 
+
+def _checked(base: Path, value: str, *, directory: bool = False) -> Path:
+    """Keep local paths beneath a trusted root, including on Windows."""
+    root = base.resolve(strict=True)
+    path = Path(value)
+    if ".." in path.parts or (path.anchor and not path.is_absolute()):
+        raise ValueError("Invalid project path")
+    candidate = root / path
+    if not candidate.is_relative_to(root):
+        raise ValueError("Outside project")
+    current = root
+    for part in candidate.relative_to(root).parts:
+        if os.name == "nt" and (":" in part or part.endswith((" ", ".")) or
+                                (os.path.isreserved(part) if hasattr(os.path, "isreserved") else Path(part).is_reserved())):
+            raise ValueError("Invalid Windows path")
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError("Linked project path")
+        if current != candidate or directory:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError("Expected directory")
+        elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("Expected unlinked regular file")
+    return candidate
+
+
 def get_workspace(base_dir: str = ".research") -> str:
-    ws = os.path.abspath(base_dir)
-    ev_dir = os.path.join(ws, "evidence")
+    # Programmatic callers supply their own trusted base. CLI paths are confined in main.
+    ws = Path(base_dir).absolute()
+    if ws.is_symlink() or getattr(ws, "is_junction", lambda: False)():
+        raise ValueError("Linked workspace")
+    ws.mkdir(parents=True, exist_ok=True)
+    ev_dir = _checked(ws, "evidence", directory=True)
     os.makedirs(ev_dir, exist_ok=True)
-    return ws
+    return str(ws.resolve(strict=True))
 
 def init_plan(topic: str, questions: list, ws: str):
-    plan_path = os.path.join(ws, "plan.json")
+    plan_path = _checked(Path(ws), "plan.json")
     plan = {
         "topic": topic,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -32,7 +69,7 @@ def init_plan(topic: str, questions: list, ws: str):
     print(f"Forschungsplan initialisiert unter {plan_path}")
 
 def add_evidence(ws: str, topic: str, sub_q: str, url: str, raw: str, claim: str, tier: int = 2, verdict: str = "UNCONFIRMED"):
-    ev_dir = os.path.join(ws, "evidence")
+    ev_dir = _checked(Path(ws), "evidence", directory=True)
     existing_files = [f for f in os.listdir(ev_dir) if f.startswith("EVID-") and f.endswith(".json")]
     next_num = len(existing_files) + 1
     ev_id = f"EVID-{next_num:04d}"
@@ -52,34 +89,38 @@ def add_evidence(ws: str, topic: str, sub_q: str, url: str, raw: str, claim: str
         "verdict": verdict
     }
 
-    item_path = os.path.join(ev_dir, f"{ev_id}.json")
-    with open(item_path, "w", encoding="utf-8") as f:
-        json.dump(item, f, indent=2, ensure_ascii=False)
-    
-    # Update plan count
-    plan_path = os.path.join(ws, "plan.json")
+    plan_path = _checked(Path(ws), "plan.json")
+    plan = None
     if os.path.exists(plan_path):
-        try:
-            with open(plan_path, "r", encoding="utf-8") as pf:
-                plan = json.load(pf)
-            plan["evidence_count"] = len(existing_files) + 1
-            with open(plan_path, "w", encoding="utf-8") as pf:
+        with open(plan_path, encoding="utf-8") as pf:
+            plan = json.load(pf)
+        if not isinstance(plan, dict):
+            raise ValueError("Invalid research plan")
+        plan["evidence_count"] = next_num
+
+    item_path = _checked(ev_dir, f"{ev_id}.json")
+    with open(item_path, "x", encoding="utf-8") as f:
+        json.dump(item, f, indent=2, ensure_ascii=False)
+
+    if plan is not None:
+        with tempfile.TemporaryDirectory(dir=ws) as staging:
+            pending = os.path.join(staging, "plan.json")
+            with open(pending, "w", encoding="utf-8") as pf:
                 json.dump(plan, pf, indent=2, ensure_ascii=False)
-        except Exception:
-            pass
+            os.replace(pending, plan_path)
 
     print(f"Evidenz {ev_id} gespeichert: {item_path}")
     return ev_id
 
 def list_evidence(ws: str):
-    ev_dir = os.path.join(ws, "evidence")
+    ev_dir = _checked(Path(ws), "evidence", directory=True)
     if not os.path.isdir(ev_dir):
         print("Keine Evidenzen gefunden.")
         return []
     items = []
     for f in sorted(os.listdir(ev_dir)):
         if f.endswith(".json"):
-            with open(os.path.join(ev_dir, f), "r", encoding="utf-8") as ef:
+            with open(_checked(ev_dir, f), "r", encoding="utf-8") as ef:
                 items.append(json.load(ef))
     print(f"Gesamt: {len(items)} Belege gefunden.")
     for it in items:
@@ -88,7 +129,7 @@ def list_evidence(ws: str):
 
 def generate_report(ws: str, out_file: str):
     items = list_evidence(ws)
-    plan_path = os.path.join(ws, "plan.json")
+    plan_path = _checked(Path(ws), "plan.json")
     plan = {}
     if os.path.exists(plan_path):
         with open(plan_path, "r", encoding="utf-8") as f:
@@ -136,7 +177,13 @@ def main():
     p_rep.add_argument("--ws", default=".research")
 
     args = parser.parse_args()
-    ws = get_workspace(args.ws)
+    root = Path.cwd()
+    workspace = _checked(root, args.ws, directory=True)
+    if args.command == "report":
+        args.out = _checked(root, args.out)
+        if args.out == workspace / "plan.json" or args.out.is_relative_to(workspace / "evidence"):
+            raise ValueError("Report cannot replace source data")
+    ws = get_workspace(str(workspace))
 
     if args.command == "init":
         init_plan(args.topic, args.questions, ws)

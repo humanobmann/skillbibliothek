@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import re
 import subprocess
@@ -55,24 +56,82 @@ class GhResult:
         self.stderr = stderr
 
 
+def cli_path(name: str, cwd: Path) -> str:
+    path = Path(which(name) or "")
+    cwd = cwd.resolve()
+    root = next((p for p in (cwd, *cwd.parents) if (p / ".git").exists()), cwd)
+    if (not path.is_absolute() or path.resolve().is_relative_to(root)
+            or path.suffix.lower() in {".cmd", ".bat"}):
+        raise FileNotFoundError(f"Missing or unsafe CLI location for {name}")
+    return str(path)
+
+
+CLI_TIMEOUT = 90
+MAX_OUTPUT = 32 * 1024 * 1024
+
+
 def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
-    process = subprocess.run(
-        ["gh", *args],
-        cwd=cwd,
-        text=True,
-        capture_output=True,
+    code, data, error = run_gh_command_raw(args, cwd)
+    return GhResult(code, data.decode(errors="replace"), error)
+
+
+class BoundedOutput(asyncio.SubprocessProtocol):
+    def __init__(self):
+        self.done = asyncio.get_running_loop().create_future()
+        self.exited = asyncio.Event()
+        self.channels = {1: bytearray(), 2: bytearray()}
+
+    def process_exited(self):
+        self.exited.set()
+
+    def pipe_data_received(self, fd, data):
+        if self.done.done():
+            return
+        buffer = self.channels[fd]
+        if len(buffer) + len(data) > MAX_OUTPUT:
+            self.done.set_result("GitHub CLI output limit exceeded")
+            return
+        buffer.extend(data)
+
+    def pipe_connection_lost(self, fd, exc):
+        if exc and not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed")
+
+    def connection_lost(self, exc):
+        if not self.done.done():
+            self.done.set_result("GitHub CLI pipe failed" if exc else "")
+
+
+async def capture_gh(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
+    # The deadline covers both exit and EOF, even if a child inherited a pipe.
+    loop = asyncio.get_running_loop()
+    transport, reader = await loop.subprocess_exec(
+        BoundedOutput, cli_path("gh", cwd), *args, cwd=cwd,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )
-    return GhResult(process.returncode, process.stdout, process.stderr)
+    try:
+        error = await asyncio.wait_for(reader.done, CLI_TIMEOUT)
+        if error:
+            return 125, b"", error
+        return (transport.get_returncode(), bytes(reader.channels[1]),
+                reader.channels[2].decode(errors="replace"))
+    except asyncio.TimeoutError:
+        return 124, b"", "GitHub CLI timeout"
+    finally:
+        transport.close()
+        await asyncio.wait_for(reader.exited.wait(), 2)
 
 
 def run_gh_command_raw(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
-    process = subprocess.run(
-        ["gh", *args],
-        cwd=cwd,
-        capture_output=True,
-    )
-    stderr = process.stderr.decode(errors="replace")
-    return process.returncode, process.stdout, stderr
+    return asyncio.run(capture_gh(args, cwd))
+
+
+def log_error(message: str) -> str:
+    if is_log_pending_message(message):
+        return "Log still in progress"
+    if message in ("GitHub CLI timeout", "GitHub CLI output limit exceeded"):
+        return message
+    return "GitHub CLI log retrieval failed"
 
 
 def parse_args() -> argparse.Namespace:
@@ -136,12 +195,16 @@ def main() -> int:
 
 
 def find_git_root(start: Path) -> Path | None:
-    result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        cwd=start,
-        text=True,
-        capture_output=True,
-    )
+    try:
+        result = subprocess.run(
+            [cli_path("git", start), "rev-parse", "--show-toplevel"],
+            cwd=start,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+    except subprocess.TimeoutExpired:
+        return None
     if result.returncode != 0:
         return None
     return Path(result.stdout.strip())
@@ -154,18 +217,28 @@ def ensure_gh_available(repo_root: Path) -> bool:
     result = run_gh_command(["auth", "status"], cwd=repo_root)
     if result.returncode == 0:
         return True
-    message = (result.stderr or result.stdout or "").strip()
-    print(message or "Error: gh not authenticated.", file=sys.stderr)
+    print("Error: gh not authenticated.", file=sys.stderr)
     return False
+
+
+SLUG = r"[A-Za-z0-9][A-Za-z0-9-]*/(?!\.{1,2}(?:/|$))[A-Za-z0-9_.-]+"
+ACTION = re.compile(
+    rf"https://github\.com/(?P<slug>{SLUG})/(?:actions/)?runs/(?P<run>[1-9][0-9]*)"
+    r"(?:/job/(?P<job>[1-9][0-9]*))?/?(?:[?#][^\s]*)?"
+)
 
 
 def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
     if pr_value:
-        return pr_value
+        if re.fullmatch(r"[1-9][0-9]*", pr_value):
+            return pr_value
+        match = re.fullmatch(rf"https://github\.com/({SLUG})/pull/([1-9][0-9]*)/?(?:[?#][^\s]*)?", pr_value)
+        if match and match[1].casefold() == (fetch_repo_slug(repo_root) or "").casefold():
+            return match[2]
+        return None
     result = run_gh_command(["pr", "view", "--json", "number"], cwd=repo_root)
     if result.returncode != 0:
-        message = (result.stderr or result.stdout or "").strip()
-        print(message or "Error: unable to resolve PR.", file=sys.stderr)
+        print("Error: unable to resolve PR.", file=sys.stderr)
         return None
     try:
         data = json.loads(result.stdout or "{}")
@@ -173,7 +246,7 @@ def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
         print("Error: unable to parse PR JSON.", file=sys.stderr)
         return None
     number = data.get("number")
-    if not number:
+    if type(number) is not int or number <= 0:
         print("Error: no PR number found.", file=sys.stderr)
         return None
     return str(number)
@@ -207,11 +280,10 @@ def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
                 cwd=repo_root,
             )
             if result.returncode != 0:
-                message = (result.stderr or result.stdout or "").strip()
-                print(message or "Error: gh pr checks failed.", file=sys.stderr)
+                print("Error: gh pr checks failed.", file=sys.stderr)
                 return None
         else:
-            print(message or "Error: gh pr checks failed.", file=sys.stderr)
+            print("Error: gh pr checks failed.", file=sys.stderr)
             return None
     try:
         data = json.loads(result.stdout or "[]")
@@ -251,7 +323,9 @@ def analyze_check(
         "jobId": job_id,
     }
 
-    if run_id is None:
+    match = ACTION.fullmatch(url)
+    if not match or match["slug"].casefold() != (fetch_repo_slug(repo_root) or "").casefold():
+        base.update(runId=None, jobId=None)
         base["status"] = "external"
         base["note"] = "No GitHub Actions run id detected in detailsUrl."
         return base
@@ -286,25 +360,13 @@ def analyze_check(
 
 
 def extract_run_id(url: str) -> str | None:
-    if not url:
-        return None
-    for pattern in (r"/actions/runs/(\d+)", r"/runs/(\d+)"):
-        match = re.search(pattern, url)
-        if match:
-            return match.group(1)
-    return None
+    match = ACTION.fullmatch(url)
+    return match["run"] if match else None
 
 
 def extract_job_id(url: str) -> str | None:
-    if not url:
-        return None
-    match = re.search(r"/actions/runs/\d+/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    match = re.search(r"/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    return None
+    match = ACTION.fullmatch(url)
+    return match["job"] if match else None
 
 
 def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
@@ -359,11 +421,13 @@ def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
     result = run_gh_command(["run", "view", run_id, "--log"], cwd=repo_root)
     if result.returncode != 0:
         error = (result.stderr or result.stdout or "").strip()
-        return "", error or "gh run view failed"
+        return "", log_error(error)
     return result.stdout, ""
 
 
 def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
+    if not re.fullmatch(r"[1-9][0-9]*", job_id):
+        return "", "Invalid job identifier"
     repo_slug = fetch_repo_slug(repo_root)
     if not repo_slug:
         return "", "Error: unable to resolve repository name for job logs."
@@ -371,7 +435,7 @@ def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
     returncode, stdout_bytes, stderr = run_gh_command_raw(["api", endpoint], cwd=repo_root)
     if returncode != 0:
         message = (stderr or stdout_bytes.decode(errors="replace")).strip()
-        return "", message or "gh api job logs failed"
+        return "", log_error(message)
     if is_zip_payload(stdout_bytes):
         return "", "Job logs returned a zip archive; unable to parse."
     return stdout_bytes.decode(errors="replace"), ""
@@ -386,7 +450,7 @@ def fetch_repo_slug(repo_root: Path) -> str | None:
     except json.JSONDecodeError:
         return None
     name_with_owner = data.get("nameWithOwner")
-    if not name_with_owner:
+    if not isinstance(name_with_owner, str) or not re.fullmatch(SLUG, name_with_owner):
         return None
     return str(name_with_owner)
 
@@ -506,4 +570,7 @@ def indent_block(text: str, prefix: str = "  ") -> str:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc

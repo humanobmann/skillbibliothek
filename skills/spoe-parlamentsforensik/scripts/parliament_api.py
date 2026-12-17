@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -94,7 +95,22 @@ def build_plan(registry, args):
     return plan
 
 
+def check_url(url):
+    parts = urlsplit(url)
+    if (parts.scheme != "https" or parts.netloc != "www.parlament.gv.at"
+            or any(ord(c) <= 32 or ord(c) == 127 for c in url)):
+        raise ValueError("Only official parliamentary HTTPS requests are allowed")
+
+
+class ParliamentRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def post_json(url, body, timeout, retries):
+    check_url(url)
+    opener = urllib.request.build_opener(ParliamentRedirect())
     payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
     headers = {
         "Content-Type": "application/json; charset=utf-8",
@@ -105,7 +121,7 @@ def post_json(url, body, timeout, retries):
     for attempt in range(retries + 1):
         request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 return response.read(), dict(response.headers), getattr(response, "status", 200)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as exc:
             last_error = exc
@@ -116,6 +132,8 @@ def post_json(url, body, timeout, retries):
 
 
 def get_bytes(url, timeout, retries):
+    check_url(url)
+    opener = urllib.request.build_opener(ParliamentRedirect())
     headers = {
         "Accept": "application/json, text/html, */*",
         "User-Agent": "OpenAI-Parliamentary-Research-Skill/1.0",
@@ -124,7 +142,7 @@ def get_bytes(url, timeout, retries):
     for attempt in range(retries + 1):
         request = urllib.request.Request(url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 return response.read(), dict(response.headers), getattr(response, "status", 200)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as exc:
             last_error = exc
