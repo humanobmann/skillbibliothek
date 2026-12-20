@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 from shutil import which
+from urllib.parse import urlsplit
 from typing import Any, Iterable, Sequence
 
 FAILURE_CONCLUSIONS = {
@@ -245,7 +246,7 @@ def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
     except json.JSONDecodeError:
         print("Error: unable to parse PR JSON.", file=sys.stderr)
         return None
-    number = data.get("number")
+    number = data.get("number") if isinstance(data, dict) else None
     if type(number) is not int or number <= 0:
         print("Error: no PR number found.", file=sys.stderr)
         return None
@@ -307,17 +308,49 @@ def is_failing(check: dict[str, Any]) -> bool:
     return bucket in FAILURE_BUCKETS
 
 
+_PRIVATE_LINE = re.compile(
+    r"(?i)(?:^|[^a-z0-9])(?:authorization|cookie|password|token|secret|api[_-]?key)\b[\"']?\s*[:=]"
+    r"|(?:gh[pousr]_|github_pat_|nvapi-)[\w-]{12,}|https?://[^\s/?#]+@"
+)
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def _redact(text: str) -> str:
+    """Mask sensitive diagnostic lines before choosing the tail or failure snippet."""
+    lines = []
+    for line in text.splitlines():
+        plain = _CONTROL.sub("", line)
+        if _PRIVATE_LINE.search(plain):
+            lines.append("[redacted]")
+        else:
+            lines.append(re.sub(r"(https?://[^\s?#]+)[?#][^\s]*", r"\1", plain))
+    return "\n".join(lines)
+
+
+def _public_link(value: str) -> str:
+    if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 or c == "\\" for c in value):
+        return ""
+    try:
+        parts = urlsplit(value)
+        if (parts.scheme not in {"https", "http"} or not parts.hostname
+                or parts.username is not None or parts.port == 0 or parts.netloc.endswith(":")):
+            return ""
+        return parts._replace(query="", fragment="").geturl()
+    except ValueError:
+        return ""
+
+
 def analyze_check(
     check: dict[str, Any],
     repo_root: Path,
     max_lines: int,
     context: int,
 ) -> dict[str, Any]:
-    url = check.get("detailsUrl") or check.get("link") or ""
+    url = _public_link(check.get("detailsUrl") or check.get("link") or "")
     run_id = extract_run_id(url)
     job_id = extract_job_id(url)
     base: dict[str, Any] = {
-        "name": check.get("name", ""),
+        "name": _redact(str(check.get("name", ""))),
         "detailsUrl": url,
         "runId": run_id,
         "jobId": job_id,
@@ -331,6 +364,8 @@ def analyze_check(
         return base
 
     metadata = fetch_run_metadata(run_id, repo_root)
+    if metadata:
+        metadata = {k: _redact(v) if isinstance(v, str) else v for k, v in metadata.items()}
     log_text, log_error, log_status = fetch_check_log(
         run_id=run_id,
         job_id=job_id,
@@ -351,6 +386,7 @@ def analyze_check(
             base["run"] = metadata
         return base
 
+    log_text = _redact(log_text)
     snippet = extract_failure_snippet(log_text, max_lines=max_lines, context=context)
     base["status"] = "ok"
     base["run"] = metadata or {}
@@ -449,7 +485,7 @@ def fetch_repo_slug(repo_root: Path) -> str | None:
         data = json.loads(result.stdout or "{}")
     except json.JSONDecodeError:
         return None
-    name_with_owner = data.get("nameWithOwner")
+    name_with_owner = data.get("nameWithOwner") if isinstance(data, dict) else None
     if not isinstance(name_with_owner, str) or not re.fullmatch(SLUG, name_with_owner):
         return None
     return str(name_with_owner)

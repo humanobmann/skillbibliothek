@@ -84,20 +84,42 @@ def resolve_headers(headers: Iterable[str]) -> dict[str, str | None]:
     return resolved
 
 
+def _checked_rows(rows: Iterable[Iterable[Any]]) -> list[dict[str, Any]]:
+    """Validate the header before conversion to dict can lose duplicate columns."""
+    stream = iter(rows)
+    names = [norm(value) for value in next(stream, ())]
+    keys = [name.casefold() for name in names]
+    if not keys or not all(keys) or len(keys) != len(set(keys)):
+        raise ValueError("Leere oder mehrdeutige Spaltennamen")
+    result = []
+    for pos, row in enumerate(stream, 2):
+        values = list(row)
+        if not values:
+            continue
+        if len(values) != len(names):
+            raise ValueError(f"Unerwartete Spaltenzahl in Datensatz {pos}")
+        result.append(dict(zip(names, values)))
+    return result
+
+
 def load_rows(path: Path, sheet: str | None) -> list[dict[str, Any]]:
     if path.suffix.lower() == ".csv":
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
-            return list(csv.DictReader(handle))
+            try:
+                return _checked_rows(csv.reader(handle, strict=True))
+            except csv.Error as exc:
+                raise ValueError("Ungültige CSV-Struktur") from exc
     if path.suffix.lower() in {".xlsx", ".xlsm"}:
         try:
             from openpyxl import load_workbook
         except ImportError as exc:
             raise SystemExit("XLSX benötigt openpyxl. CSV ist ohne Zusatzpaket möglich.") from exc
         book = load_workbook(path, read_only=True, data_only=True)
-        ws = book[sheet] if sheet else book[book.sheetnames[0]]
-        values = ws.iter_rows(values_only=True)
-        headers = [norm(v) for v in next(values)]
-        return [dict(zip(headers, row)) for row in values]
+        try:
+            ws = book[sheet] if sheet else book[book.sheetnames[0]]
+            return _checked_rows(ws.iter_rows(values_only=True))
+        finally:
+            book.close()
     raise SystemExit("Unterstützt werden CSV, XLSX und XLSM.")
 
 
@@ -235,7 +257,11 @@ def main() -> int:
     parser.add_argument("--format", choices=("json", "markdown"), default="markdown")
     parser.add_argument("--fail-on-stop", action="store_true")
     args = parser.parse_args()
-    result = audit(load_rows(args.path, args.sheet), args.max_per_day, args.max_per_10_minutes)
+    try:
+        rows = load_rows(args.path, args.sheet)
+    except ValueError as exc:
+        parser.error(str(exc))
+    result = audit(rows, args.max_per_day, args.max_per_10_minutes)
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.format == "json" else to_markdown(result))
     return 2 if args.fail_on_stop and result.get("status") == "STOP" else 0
 

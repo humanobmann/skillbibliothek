@@ -18,10 +18,15 @@ REQUIRED_DISTRIBUTION_FIELDS = ["url"]
 
 
 def validate_dataset(record):
+    if not isinstance(record, dict):
+        return ["dataset must be an object"]
     errors = []
     for field in REQUIRED_DATASET_FIELDS:
         if field not in record:
             errors.append(f"missing dataset field: {field}")
+        elif field not in {"distributions", "provenance"}:
+            if not isinstance(record[field], str) or not record[field].strip():
+                errors.append(f"invalid dataset field: {field}")
 
     distributions = record.get("distributions", [])
     if not isinstance(distributions, list):
@@ -32,11 +37,11 @@ def validate_dataset(record):
                 errors.append(f"distribution {idx} must be an object")
                 continue
             for field in REQUIRED_DISTRIBUTION_FIELDS:
-                if not distribution.get(field):
+                if not isinstance(distribution.get(field), str) or not distribution[field].strip():
                     errors.append(f"distribution {idx} missing field: {field}")
 
     provenance = record.get("provenance")
-    if provenance is not None and not isinstance(provenance, dict):
+    if "provenance" in record and not isinstance(provenance, dict):
         errors.append("provenance must be an object")
 
     return errors
@@ -54,7 +59,7 @@ def main():
         return 2
 
     records = payload if isinstance(payload, list) else [payload]
-    all_errors = []
+    all_errors = [] if records else ["at least one dataset is required"]
 
     for idx, record in enumerate(records):
         if not isinstance(record, dict):

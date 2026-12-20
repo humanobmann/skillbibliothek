@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 
@@ -85,7 +86,7 @@ def unavailable_report(reason: str) -> dict:
 
 
 def unknown_words(text: str, binary: str | None = None) -> set[str]:
-    words = "\n".join(WORD_RE.findall(text))
+    words = "\n".join(WORD_RE.findall(unicodedata.normalize("NFC", text)))
     result = run_hunspell(f"{words}\n" if words else "", binary=binary)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "hunspell failed")
@@ -93,7 +94,8 @@ def unknown_words(text: str, binary: str | None = None) -> set[str]:
 
 
 def diff_unknowns(before_set: set[str], after_set: set[str]) -> dict | None:
-    new_words = after_set - before_set
+    before = {unicodedata.normalize("NFC", word) for word in before_set}
+    new_words = {unicodedata.normalize("NFC", word) for word in after_set} - before
     if not new_words:
         return None
     return {

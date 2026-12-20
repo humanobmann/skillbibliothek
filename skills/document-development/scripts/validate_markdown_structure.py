@@ -18,7 +18,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+HEADING_RE = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
+FENCE_RE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)$")
 TODO_RE = re.compile(r"\b(TODO|FIXME|needs verification|tbd)\b", re.IGNORECASE)
 WORD_RE = re.compile(r"\b[\w'-]+\b")
 
@@ -28,13 +29,26 @@ def analyze_markdown(text: str) -> list[str]:
     findings: list[str] = []
     headings: list[tuple[int, str, int]] = []
 
+    fence = None
+    opened = 0
     for idx, line in enumerate(lines, start=1):
+        marker = FENCE_RE.match(line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = None
+            continue
+        if marker and (marker[1][0] == "~" or "\x60" not in marker[2]):
+            fence = marker[1]
+            opened = idx
+            continue
         match = HEADING_RE.match(line)
         if match:
             level = len(match.group(1))
-            title = match.group(2).strip()
+            title = re.sub(r"[ \t]+#+[ \t]*$", "", match.group(2)).strip()
             headings.append((level, title, idx))
 
+    if fence:
+        findings.append(f"major: unclosed code fence at line {opened}")
     if not headings:
         findings.append("critical: no markdown headings found")
     else:

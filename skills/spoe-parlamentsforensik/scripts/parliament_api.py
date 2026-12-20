@@ -57,7 +57,17 @@ def unresolved(obj):
 
 
 def select_datasets(registry, ids=None, required_only=False):
-    items = registry.get("datasets", [])
+    if not isinstance(registry, dict) or not isinstance(registry.get("datasets"), list):
+        raise ValueError("Expected a list of datasets")
+    items = registry["datasets"]
+    seen = set()
+    for item in items:
+        ident = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(ident, str) or not ident.strip() or ident.strip() != ident or ident in seen:
+            raise ValueError("Invalid or duplicate registry id")
+        if type(item.get("required_for_masterprompt", False)) is not bool:
+            raise ValueError("Expected a boolean requirement flag")
+        seen.add(ident)
     if ids:
         wanted = set(ids)
         items = [x for x in items if x.get("id") in wanted]
