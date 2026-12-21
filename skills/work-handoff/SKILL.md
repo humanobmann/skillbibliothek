@@ -43,3 +43,11 @@ Der Empfänger muss ohne den ursprünglichen Chat beantworten können:
 8. Berechtigungsgrenze
 9. nächste Aktion
 10. Definition of Done
+
+## Einen Softwarestand weitergeben und wieder aufnehmen
+
+Verwende für eine laufende Aufgabe dieselbe Auftragsreferenz, Phase und Rolle. Nenne Repository, Ausgangscommit, geprüften Commit, Zielbaum, freigegebene Pfade und noch ungesicherte Änderungen getrennt. Ordne jedem Test die tatsächlich geprüfte Revision zu. Ein Patch aus einem Commit deckt offene Änderungen im Arbeitsbaum nicht ab.
+
+Wenn beide Seiten Baton als Austauschformat verwenden, erzeuge die Übergabe aus dem geprüften und für den Empfänger freigegebenen Software-Diff. Lasse Sitzungsverläufe, lokale Zugangsdaten, fremde Änderungen und ausführbare Startanweisungen weg. Prüfe nach dem Einlesen die Referenzen und den Umfang erneut. Für einen reinen Review genügt die lokale Datei.
+
+Vor der Übernahme den Patch auf den benannten Ausgangsstand in einer isolierten Kopie prüfen und den resultierenden Git-Baum vergleichen. Wenn die Basis oder der Zielbaum abweicht, melde den Konflikt am ursprünglichen Auftrag und lasse das Ziel unverändert. Transport und Empfang bleiben bis zum jeweiligen Nachweis offen. Ein bestätigter Empfang belegt weder Ausführung noch Schreibfreigabe.

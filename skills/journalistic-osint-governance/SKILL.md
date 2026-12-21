@@ -110,3 +110,9 @@ recommendation of `PROCEED`, `HOLD FOR REVIEW`, or `DO NOT PUBLISH`.
 
 Read [references/high-risk-routing.md](references/high-risk-routing.md) when selecting a specialist
 workflow or handling political, corporate, cross-border or security-related reporting.
+
+## Check independence before grading a claim
+
+For each material fact in the approved evidence, trace the public documents back to the earliest identifiable observation. Keep a minimal reference to that observation and mark later quotations, mirrors, translations and syndicated stories as derivatives. Two articles repeating the same release have a single origin. An independent editorial opinion on that release does not provide independent corroboration of its figures.
+
+Compare the method, period and scope before crediting another observation. Record which part it actually supports. If a source is corrected or withdrawn, revisit all dependent claims and any recommendation that relied on them. If a material adverse claim loses its only support, leave it out and mark the affected brief HOLD FOR REVIEW unless a stricter stop applies. Preserve source protection and retention limits throughout. Never expand collection or contact anyone to fill a gap without the required separate authority.
