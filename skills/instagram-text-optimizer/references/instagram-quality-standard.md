@@ -13,12 +13,12 @@ Die Caption muss auf einem Telefon ohne Kontextverlust verständlich bleiben. St
 
 ## Algorithmus-Fit
 
-Bei maximaler Optimierung zusaetzlich pruefen:
+Bei maximaler Optimierung zusätzlich prüfen:
 
 - Feed/Explore: klare Themenrelevanz, Betrachtungsdauer und echter Save-/Share-Wert.
-- Reels: erste Sekunden, frueher Skip, Watch Time, Completion und Shares/Sends.
-- Originalitaet: kein sichtbares Fremdplattform-Wasserzeichen, kein blosses Reposting oder Sammeln fremder Inhalte.
-- Empfehlungseignung: bei Reichweitenproblemen Account Status beziehungsweise Recommendation Eligibility pruefen.
+- Reels: erste Sekunden, früher Skip, Watch Time, Completion und Shares/Sends.
+- Originalität: kein sichtbares Fremdplattform-Wasserzeichen, kein blosses Reposting oder Sammeln fremder Inhalte.
+- Empfehlungseignung: bei Reichweitenproblemen Account Status beziehungsweise Recommendation Eligibility prüfen.
 - Hashtags und Caption liefern Kontext und semantische Passung, keine Reichweitengarantie.
 
-Keine festen Signalgewichte oder universellen Laengenregeln erfinden.
+Keine festen Signalgewichte oder universellen Längenregeln erfinden.

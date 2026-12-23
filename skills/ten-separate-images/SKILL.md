@@ -1,6 +1,6 @@
 ---
 name: ten-separate-images
-description: "Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen wie zehn Bilder, 10 Bilder, ten separate images, zehn Varianten, zehn hochgeladene Vorlagen, zehn Poster oder zehn Social Media Motive. Ordnet jede Quelle oder jedes Briefing genau einem Ausgabeslot zu, isoliert Bildreferenzen pro Werkzeugaufruf, verhindert Collagen, Raster, Kontaktbögen, Storyboards und Mehrfachpanels, prüft jede Ausgabe einzeln und beendet den Auftrag erst nach zehn unterschiedlichen gültigen Dateien. Regelt ausschließlich Trennung, Zuordnung, Ausführung und Kontrolle. Inhalt und visueller Stil kommen aus dem Nutzerauftrag oder einem zusätzlich aktiven Fachskill."
+description: "Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen wie zehn Bilder, 10 Bilder, ten separate images, zehn Varianten, zehn hochgeladene Vorlagen, zehn Poster oder zehn Social Media Motive. Ordnet jede Quelle oder jedes Briefing genau einem Ausgabeslot zu, isoliert Bildreferenzen pro Werkzeugaufruf, verhindert Collagen, Raster, Kontaktbögen, Storyboards und Mehrfachpanels, prüft jede Ausgabe einzeln und beendet den Auftrag erst nach zehn unterschiedlichen gültigen Dateien. Nicht für zehn native Canva-Dateien verwenden. Regelt ausschließlich Trennung, Zuordnung, Ausführung und Kontrolle. Inhalt und visueller Stil kommen aus dem Nutzerauftrag oder einem zusätzlich aktiven Fachskill."
 ---
 
 # Ten Separate Images
@@ -36,6 +36,14 @@ Bei verfügbarem Dateisystem ein Slotmanifest erzeugen und vor der Produktion pr
 python scripts/create_manifest.py --mode ten-sources --output batch.json
 python scripts/validate_plan.py batch.json
 ```
+
+Nach einer Unterbrechung kein neues Manifest anlegen. `create_manifest.py` überschreibt ein vorhandenes nur mit `--force`. Den Stand abfragen und beim genannten `next_slot` weitermachen:
+
+```bash
+python scripts/validate_plan.py batch.json --status
+```
+
+Slots unter `valid_without_evidence` sind als `valid` eingetragen, aber ohne Prüfung oder Ausgabereferenz. Diese zuerst nachprüfen.
 
 ## Eingabemodus festlegen
 
@@ -73,7 +81,7 @@ Für Slot 01 bis Slot 10:
 1. Nur den aktuellen Slot aktivieren.
 2. Unmittelbar vor dem Bildwerkzeug eine knappe Slotkapsel setzen.
 3. Nur die aktuelle Inhaltsquelle oder das aktuelle Einzelbriefing nennen.
-4. Genau einen Bildaufruf mit `n=1` ausführen.
+4. Genau einen Bildaufruf für ein Bild ausführen; `n=1` nur übergeben, wenn das aktuelle Werkzeugschema dieses Argument unterstützt.
 5. Das Ergebnis sofort visuell prüfen.
 6. Nur bei bestandener Prüfung als `valid` markieren.
 7. Bei Fehlern ausschließlich denselben Slot wiederholen.

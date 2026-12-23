@@ -1,0 +1,6 @@
+interface:
+  display_name: "YouTube-Inhalt verbessern"
+  short_description: "Titel, Einstieg und Aufbau für YouTube"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: "Nutze $youtube-content-optimizer, um Titel und Einstieg dieses Videos zu verbessern."

@@ -1,6 +1,6 @@
 # Social-Assets und Export-Checkliste
 
-Nur verwenden, wenn der Nutzer Social-Assets oder eine Export-Checkliste ausdruecklich anfordert.
+Nur verwenden, wenn der Nutzer Social-Assets oder eine Export-Checkliste ausdrücklich anfordert.
 
 ## Formate
 
@@ -14,16 +14,16 @@ Nur verwenden, wenn der Nutzer Social-Assets oder eine Export-Checkliste ausdrue
 
 Wenn Social-Assets organisch verteilt werden sollen, `social-platform-algorithm-core` verwenden. Die Exportcheckliste definiert Layout und Lesbarkeit, nicht den Rankingalgorithmus.
 
-- erster Frame beziehungsweise erstes Motiv muss den tatsaechlichen Kern ohne Vorwissen vermitteln.
+- erster Frame beziehungsweise erstes Motiv muss den tatsächlichen Kern ohne Vorwissen vermitteln.
 - Save-/Share-Wert entsteht aus Nutzwert, Beleg oder klarer Einordnung.
-- Reel-/Video-Cover darf kein Versprechen setzen, das das Video nicht einloest.
+- Reel-/Video-Cover darf kein Versprechen setzen, das das Video nicht einlöst.
 - keine Engagement-Bait-Elemente oder algorithmischen Reichweitenversprechen.
-- Hashtags, Textlaenge und Postingzeit nicht als universelle Rankingformel behandeln.
+- Hashtags, Textlänge und Postingzeit nicht als universelle Rankingformel behandeln.
 
 ## Bildtext
 
-- Feed: max. 5 Woerter.
-- Story: max. 4 Woerter.
+- Feed: max. 5 Wörter.
+- Story: max. 4 Wörter.
 - Karussell: max. 8 Slides.
 - Erste Slide: Hook ohne Vorwissen.
 - Letzte Slide: CTA + Quellenblock.
@@ -41,10 +41,10 @@ Wenn Social-Assets organisch verteilt werden sollen, `social-platform-algorithm-
 
 ## Export
 
-- PNG sRGB fuer Social; JPG nur als Fallback ab 80 %.
-- WebP + PNG fuer Web.
+- PNG sRGB für Social; JPG nur als Fallback ab 80 %.
+- WebP + PNG für Web.
 - Druck: PDF/X-4 nur nach Preflight; CMYK-Check und Anschnitt nur wenn Druckproduktion beauftragt.
-- Kontrast: Text >= 4.5:1; grosse Grafiktexte >= 3:1.
+- Kontrast: Text >= 4.5:1; große Grafiktexte >= 3:1.
 - 1080er-Assets: Schrift nicht unter 42 px.
 - Alt-Text: ein Satz Bildbeschreibung + ein Satz Kernaussage mit Zahl. Keine Parolen, Hashtags oder Emojis.
 
@@ -54,9 +54,9 @@ Wenn Social-Assets organisch verteilt werden sollen, `social-platform-algorithm-
 
 Beispiel: `budget_ig_start_M29_45_v2.png`.
 
-## 15-Punkte-Check vor Veroeffentlichung
+## 15-Punkte-Check vor Veröffentlichung
 
-1. Primaerquelle vorhanden?
+1. Primärquelle vorhanden?
 2. Zahl und Jahr exakt?
 3. Brutto/netto getrennt?
 4. Bund/Gesamtstaat klar?
@@ -64,10 +64,10 @@ Beispiel: `budget_ig_start_M29_45_v2.png`.
 6. Keine gesperrte Zahl?
 7. Heikle Position abgestimmt?
 8. Zitat belegt?
-9. Bildrechte geklaert?
-10. Keine KI-Person, keine Beschaemung?
+9. Bildrechte geklärt?
+10. Keine KI-Person, keine Beschämung?
 11. Alt-Text gesetzt?
 12. Kontrast >= 4.5:1?
-13. Kein Textueberlauf?
-14. Politische Freigabe fuer heikle Motive?
-15. Umdeutungs-/Leak-Risiko geprueft?
+13. Kein Textüberlauf?
+14. Politische Freigabe für heikle Motive?
+15. Umdeutungs-/Leak-Risiko geprüft?

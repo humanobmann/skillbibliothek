@@ -1,5 +1,7 @@
 # Capability Matrix
 
+Since 14 December 2026 Chat and Work are being merged into one ChatGPT conversation. The two columns then describe Instant (Chat) and Medium or higher (Work), not two places. See `api_reference.md`. The matrix is a planning aid; the tools offered in the current chat decide.
+
 ## Surface legend
 
 P = primary

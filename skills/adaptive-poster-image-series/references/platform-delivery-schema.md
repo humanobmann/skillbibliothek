@@ -37,7 +37,7 @@
 ### `feed_4x5`
 
 - 1080 x 1350
-- aeusserster technischer Rand: keine kritische Information innerhalb der aeussersten 40 px
+- äußerster technischer Rand: keine kritische Information innerhalb der äußersten 40 px
 - links 100
 - rechts 100
 - oben 100

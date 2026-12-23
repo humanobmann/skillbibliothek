@@ -1,6 +1,6 @@
 # API Endpoints und Query Strategie
 
-Stand der Dokumentationsprüfung: 24. August 2026
+Stand der Dokumentationsprüfung: 24. August 2026. Live-Prüfung aller Vorlagen: 22. Dezember 2026 (GP XXVIII).
 
 ## Inhaltsübersicht
 
@@ -73,7 +73,8 @@ POST /Filter/api/filter/data/101?js=eval&showAll=true
 Wichtige VHG-Werte:
 
 ```text
-ANTR       Anträge
+ANTR       Anträge NR
+ANTR-BR    Anträge BR
 RV         Regierungsvorlagen
 AUB        Ausschussberichte NR
 AUB-BR     Ausschussberichte BR
@@ -96,8 +97,10 @@ Nicht mit Partei oder Thema als Primärfilter voll erheben. Erst Grundkorpus lad
 ```
 
 ```json
-{"NRBR":["BR"],"GP_CODE":["<GP>"],"VHG":["ANTR"]}
+{"NRBR":["BR"],"GP_CODE":["<GP>"],"VHG":["ANTR-BR"]}
 ```
+
+Achtung: Die Dokumentation nennt für den Bundesrat `ANTR`. Diese Abfrage liefert live 0 Zeilen und sieht damit wie „keine Anträge“ aus. Richtig ist `ANTR-BR` (`DOC_DRIFT`).
 
 Bekannte NR-Antragsarten umfassen `A`, `A(E)`, `AA`, `AEA`, `AMIN`, `ARH2`, `AVB`, `BUA`, `UEA`, `URH2`. BR-Typen nicht ausschließlich aus einer statischen Liste ableiten, sondern aus dem Korpus beobachten.
 
@@ -143,7 +146,7 @@ Ab XXV zusätzlich:
 {"NRBR":["NR"],"GP_CODE":["<GP>"],"VHG":["GABR13"]}
 ```
 
-Diesen kontraintuitiven Filter vor Massenerhebung live prüfen.
+Der kontraintuitive Filter ist live bestätigt: Mit `NRBR=["BR"]` kommen 0 Zeilen.
 
 ### Schriftliche Anfragen NR
 
@@ -171,7 +174,7 @@ Präsidium:
 {"NRBR":["BR"],"GP_CODE":["<GP>"],"VHG":["J_JPR_M-BR"],"VHG2":["JPRPR-BR"]}
 ```
 
-Die Dokumentation enthält in einer Beispielabfrage `JMIN` ohne Suffix, während Dimensionsbeschreibung und Ergebnis `JMIN-BR` zeigen. Deshalb `JMIN-BR` kanonisch halten und live verifizieren.
+Die Dokumentation enthält in einer Beispielabfrage `JMIN` ohne Suffix, während Dimensionsbeschreibung und Ergebnis `JMIN-BR` zeigen. `JMIN-BR` ist live bestätigt.
 
 ## 4. Protokolle und Sitzungen
 
@@ -207,9 +210,15 @@ NR:
 {"NRBRBV":["NR"],"GP":["<GP>"]}
 ```
 
-BR zeitbasiert. Den konkreten Zeitraum aus dem Filterexport übernehmen.
+BR:
 
-Die Dokumentation nennt im Hauptendpoint `listeId=11070`, in einem Beispiel `listeId=undefined`. Vor Vollerhebung live testen und den erfolgreichen Wert im Run Manifest speichern.
+```json
+{"NRBRBV":["BR"],"GP":["<GP>"]}
+```
+
+Die Dokumentation beschreibt `GP` beim Bundesrat als Zeitraum. Ein Zeitraum führt live aber zu HTTP 200 mit `errorMsg` und ohne Sitzungen; der GP-Code funktioniert (`DOC_DRIFT`). Die Liste enthält auch künftige Sitzungen, deshalb das Datum prüfen.
+
+Die Dokumentation nennt im Hauptendpoint `listeId=11070`, in einem Beispiel `listeId=undefined`. Beide liefern live denselben Bestand.
 
 ## 5. Personen und Ausschüsse
 
@@ -344,13 +353,14 @@ Nur als Discovery-/Crosscheck-Quelle verwenden. Nie die dokumentierten Open-Data
 
 ## 11. Live-Verifikation
 
-Vor Massenerhebung besonders testen:
+Geprüft am 22. Dezember 2026 für GP XXVIII und Jahr 2026: Alle Vorlagen antworten, und `count` stimmt mit der Zahl der `rows` überein. Zwei Vorlagen für den Bundesrat waren falsch und sind berichtigt (`OD01_MOTIONS_BR`, `OD10_PLENARY_BR`). Offen bleiben `OD17_COMMITTEE_MEMBERSHIPS` mit echter PAD und `OD08_PETITIONS_BR` (0 Zeilen).
 
-1. `showAll=true` auf große Batches
-2. Plenarsitzungen `listeId=11070` gegen `undefined`
-3. GABR/GABR13 mit `NRBR=NR`
-4. BR-Anfragen `JMIN-BR` gegen das abweichende Dokumentationsbeispiel
-5. BR-Plenarsitzungs-Zeitraumformat
-6. tatsächliche Response-Header und Row-Positionen
-7. aktuelle GP und neue Dokumenttypen
-8. neue oder geänderte Lizenzhinweise
+HTTP 200 ist kein Erfolgsbeleg. Die Schnittstelle meldet Fehler auch als `{"errorMsg": ...}` mit HTTP 200. `scripts/parliament_api.py` lehnt solche Antworten ab und warnt bei 0 Zeilen. Eine leere Antwort nie als „gibt es nicht“ ausgeben.
+
+Vor einer neuen Massenerhebung erneut prüfen:
+
+1. aktuelle GP und neue Dokumenttypen
+2. `showAll=true` auf große Batches
+3. Zeilen mit 0 Treffern gegen eine zweite Abfrage oder die Website
+4. tatsächliche Spaltenpositionen
+5. neue oder geänderte Lizenzhinweise

@@ -86,7 +86,7 @@ def read_json_mapping_file(path: Path) -> JsonMappingFileRead:
     """Read a JSON/JSONC file. ``ok`` is False when the file exists but could not be parsed."""
     if not path.is_file():
         return JsonMappingFileRead(exists=False, ok=True, data={})
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8-sig")
     parsed = parse_jsonc_mapping_text(text)
     if parsed is None:
         return JsonMappingFileRead(exists=True, ok=False, data={})
@@ -98,32 +98,52 @@ class TomlMultilineString:
     value: str
 
 
+BLOCK_SCALAR_RE = re.compile(r"([|>])[+-]?[1-9]?[+-]?(?:\s+#.*)?")
+YAML_KEY_RE = re.compile(r"([^\s:#'\"-][^:]*?)\s*:(?:\s+(.*))?")
+
+
 def parse_yaml_mapping(content: str) -> dict[str, YamlValue]:
-    """Parse the small YAML-frontmatter subset used by Claude metadata."""
-    result: dict[str, YamlValue] = {}
-    current_key: str | None = None
+    """Parse the small YAML-frontmatter subset used by Claude metadata.
 
+    Covers one-line values, values that continue on indented lines, block scalars
+    (`|` and `>`) and lists with or without indentation. Keys of nested mappings are
+    listed as well, but never replace a top-level key of the same name.
+    """
+    groups: list[tuple[str, str, list[str]]] = []
     for raw_line in content.splitlines():
-        if not raw_line.strip():
+        match = None if raw_line[:1].isspace() else YAML_KEY_RE.fullmatch(raw_line.rstrip())
+        if match:
+            groups.append((match.group(1), (match.group(2) or "").strip(), []))
+        elif groups:
+            groups[-1][2].append(raw_line)
+
+    result: dict[str, YamlValue] = {}
+    nested: dict[str, YamlValue] = {}
+    for key, value, lines in groups:
+        if BLOCK_SCALAR_RE.fullmatch(value):
+            result[key] = parse_block_scalar(lines, folded=value[0] == ">")
             continue
-
-        if raw_line.startswith("  - ") and current_key:
-            current_value = result.setdefault(current_key, [])
-            if not isinstance(current_value, list):
-                current_value = [current_value]
-                result[current_key] = current_value
-            current_value.append(parse_yaml_value(raw_line[4:].strip()))
+        lines = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
+        if value:
+            result[key] = parse_yaml_value(" ".join([value, *(line.strip() for line in lines)]))
             continue
+        result[key] = [
+            parse_yaml_value(line.lstrip()[2:].strip()) for line in lines if line.lstrip().startswith("- ")
+        ]
+        for line in lines:
+            child = YAML_KEY_RE.fullmatch(line.strip())
+            if child:
+                nested.setdefault(child.group(1), parse_yaml_value((child.group(2) or "").strip() or "[]"))
+    return {**nested, **result}
 
-        key, separator, value = raw_line.partition(":")
-        if not separator:
-            continue
 
-        current_key = key.strip()
-        value = value.strip()
-        result[current_key] = parse_yaml_value(value) if value else []
-
-    return result
+def parse_block_scalar(lines: Sequence[str], *, folded: bool) -> str:
+    """Return the text of a `|` or `>` block without trailing line breaks."""
+    indent = min((len(line) - len(line.lstrip()) for line in lines if line.strip()), default=0)
+    text = "\n".join(line[indent:].rstrip() for line in lines).strip("\n")
+    if not folded:
+        return text
+    return re.sub(r"\n+", lambda gap: " " if len(gap.group()) == 1 else gap.group()[1:], text)
 
 
 def parse_yaml_value(value: str) -> YamlValue:
@@ -194,7 +214,7 @@ def format_yaml_value(value: YamlValue) -> str:
         return "null"
     if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
         return "[" + ", ".join(format_yaml_value(item) for item in value) + "]"
-    return json.dumps(str(value))
+    return json.dumps(str(value), ensure_ascii=False)
 
 
 def render_toml_document(values: Mapping[str, TomlValue]) -> str:
@@ -235,7 +255,7 @@ def append_blank_line(lines: list[str]) -> None:
 def format_toml_key(key: str) -> str:
     if re.fullmatch(r"[A-Za-z0-9_-]+", key):
         return key
-    return json.dumps(key)
+    return json.dumps(key, ensure_ascii=False)
 
 
 def format_toml_value(value: TomlValue) -> str:
@@ -247,7 +267,7 @@ def format_toml_value(value: TomlValue) -> str:
         return '""'
     if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
         return "[" + ", ".join(format_toml_value(item) for item in value) + "]"
-    return json.dumps(str(value))
+    return json.dumps(str(value), ensure_ascii=False)
 
 
 def format_toml_multiline_string(value: str) -> str:

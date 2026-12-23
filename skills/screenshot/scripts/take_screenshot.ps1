@@ -15,12 +15,13 @@ function Get-Timestamp {
 }
 
 function Get-DefaultDirectory {
-  $home = [Environment]::GetFolderPath("UserProfile")
-  $pictures = Join-Path $home "Pictures"
+  # Not $home: PowerShell variables ignore case and $HOME is read-only.
+  $userProfile = [Environment]::GetFolderPath("UserProfile")
+  $pictures = Join-Path $userProfile "Pictures"
   $screenshots = Join-Path $pictures "Screenshots"
   if (Test-Path $screenshots) { return $screenshots }
   if (Test-Path $pictures) { return $pictures }
-  return $home
+  return $userProfile
 }
 
 function New-DefaultFilename {
@@ -35,7 +36,7 @@ function Resolve-OutputPath {
     $homeDir = [Environment]::GetFolderPath("UserProfile")
     if ($expanded -eq "~") {
       $expanded = $homeDir
-    } elseif ($expanded.StartsWith("~/") -or $expanded.StartsWith("~\\")) {
+    } elseif ($expanded.StartsWith("~/") -or $expanded.StartsWith("~\")) {
       $expanded = Join-Path $homeDir $expanded.Substring(2)
     }
     $full = [System.IO.Path]::GetFullPath($expanded)

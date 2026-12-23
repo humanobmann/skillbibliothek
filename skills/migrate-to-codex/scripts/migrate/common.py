@@ -146,7 +146,7 @@ class ParsedDocument:
 
     @classmethod
     def from_file(cls, source_file: Path) -> ParsedDocument:
-        return parse_frontmatter(source_file.read_text(), source_file)
+        return parse_frontmatter(source_file.read_text(encoding="utf-8-sig"), source_file)
 
 
 @dataclass(frozen=True)

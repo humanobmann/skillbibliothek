@@ -350,7 +350,7 @@ def validate_skill_files(target_root: Path) -> list[MigrationReportItem]:
     report_items: list[MigrationReportItem] = []
     for skill_file in sorted(skills_root.glob("*/SKILL.md")):
         relative_path = skill_file.relative_to(target_root)
-        document = parse_frontmatter(skill_file.read_text(), skill_file)
+        document = parse_frontmatter(skill_file.read_text(encoding="utf-8-sig"), skill_file)
         missing = [
             key
             for key in ("name", "description")

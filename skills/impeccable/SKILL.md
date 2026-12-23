@@ -125,6 +125,7 @@ Typical invocation:
 ```bash
 python <skill-base-dir>/scripts/ui_lint.py path/to/src
 python <skill-base-dir>/scripts/ui_lint.py path/to/component.tsx --json
+python <skill-base-dir>/scripts/ui_lint.py path/to/src --fail-on high
 ```
 
 Fix only findings relevant to the user's task unless the user requested a broad audit.

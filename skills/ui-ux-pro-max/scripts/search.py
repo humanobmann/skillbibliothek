@@ -22,7 +22,7 @@ def load_catalog() -> dict[str, Any]:
 
 
 def tokens(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9+#.]+", text.lower()))
+    return set(re.findall(r"[\w+#.]+", text.lower()))
 
 
 def score(query: str, item: dict[str, Any]) -> float:
@@ -36,6 +36,40 @@ def score(query: str, item: dict[str, Any]) -> float:
         if len(term) >= 4 and term in hay:
             exact += 0.4
     return overlap + exact
+
+
+def has_match(query: str, items: list[dict[str, Any]]) -> bool:
+    return any(score(query, item) > 0 for item in items)
+
+
+def contrast(first: str, second: str) -> float:
+    """WCAG 2 contrast ratio of two #RRGGBB colours."""
+    def luminance(colour: str) -> float:
+        channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+    return round((light + 0.05) / (dark + 0.05), 2)
+
+
+# Foreground, background and the WCAG 2.2 AA minimum for the pairs the tokens are meant for.
+CONTRAST_PAIRS = (
+    ("on-primary", "primary", 4.5), ("text", "background", 4.5), ("text", "surface", 4.5),
+    ("muted", "background", 4.5), ("muted", "surface", 4.5), ("danger", "surface", 4.5),
+    ("focus", "background", 3.0), ("focus", "surface", 3.0),
+)
+
+
+def check_contrast(colours: dict[str, str]) -> list[dict[str, Any]]:
+    result = []
+    for foreground, background, minimum in CONTRAST_PAIRS:
+        ratio = contrast(colours[foreground], colours[background])
+        result.append({"pair": f"{foreground} on {background}", "ratio": ratio, "minimum": minimum, "ok": ratio >= minimum})
+    return result
+
+
+NO_MATCH = "No catalog entry matched. The catalog is in English: repeat the search with English keywords, or treat this as an unmatched default."
 
 
 def search_items(query: str, items: list[dict[str, Any]], n: int = 3) -> list[dict[str, Any]]:
@@ -96,10 +130,12 @@ def generate_design_system(query: str, project: str | None, variance: int | None
     return {
         "project": project or "Untitled UI",
         "query": query,
+        "matched": has_match(query, c["products"]),
         "profile": profile["name"],
         "pattern": pattern,
         "style": style,
         "palette": palette,
+        "contrast": check_contrast(palette["tokens"]),
         "typography": typography,
         "spacing": spacing_for_density(density),
         "motion": motion_for_level(motion),
@@ -116,6 +152,7 @@ def to_markdown(ds: dict[str, Any]) -> str:
     out = [
         f"# {ds['project']} Design System",
         "",
+        *([] if ds["matched"] else [f"> {NO_MATCH}", ""]),
         f"**Profile:** {ds['profile']}",
         f"**Pattern:** {ds['pattern']['name']}",
         f"**Style:** {ds['style']['name']}",
@@ -131,6 +168,8 @@ def to_markdown(ds: dict[str, Any]) -> str:
     ]
     for k, v in p.items():
         out.append(f"- `{k}`: `{v}`")
+    out += ["", "### Contrast"]
+    out += [f"- {x['pair']}: {x['ratio']}:1 ({'ok' if x['ok'] else 'below ' + str(x['minimum']) + ':1'})" for x in ds["contrast"]]
     out += ["", "## Typography", f"- Heading: {ds['typography']['heading']}", f"- Body: {ds['typography']['body']}", f"- Guidance: {ds['typography']['guidance']}", "", "## Spacing"]
     for k, v in ds["spacing"].items():
         out.append(f"- `{k}`: `{v}`")
@@ -171,7 +210,9 @@ def domain_search(query: str, domain: str, n: int) -> dict[str, Any]:
         "landing": "patterns", "chart": "charts", "ux": "ux", "stack": "stacks"
     }
     key = mapping[domain]
-    return {"domain": domain, "query": query, "results": search_items(query, c[key], n)}
+    matched = has_match(query, c[key])
+    return {"domain": domain, "query": query, "matched": matched, **({} if matched else {"note": NO_MATCH}),
+            "results": search_items(query, c[key], n)}
 
 
 def main() -> None:
@@ -191,6 +232,8 @@ def main() -> None:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
+    if args.max_results < 1:
+        ap.error("--max-results must be at least 1")
 
     if args.design_system:
         ds = generate_design_system(args.query, args.project_name, args.variance, args.motion, args.density)
@@ -205,7 +248,7 @@ def main() -> None:
         c = load_catalog()
         exact = [item for item in c["stacks"] if item.get("id") == args.stack_name.lower()]
         if exact:
-            result = {"domain": "stack", "stack": args.stack_name.lower(), "query": args.query, "results": exact}
+            result = {"domain": "stack", "stack": args.stack_name.lower(), "query": args.query, "matched": True, "results": exact}
         else:
             query = f"{args.stack_name} {args.query}"
             result = domain_search(query, "stack", args.max_results)

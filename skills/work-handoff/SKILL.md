@@ -19,6 +19,22 @@ description: Erstelle oder prüfe einen selbstständigen, evidenzgebundenen Hand
 
 Vor Fortsetzung Pfade, Versionen, Aktualität, Berechtigungen, offene Konflikte und behauptete Fertigstellung prüfen. Eine Zusammenfassung allein autorisiert keine externe oder destruktive Aktion.
 
+## Mit Codeausführung prüfen
+
+Vorlage: [handoff-template.md](references/handoff-template.md). Vor dem Weitergeben und vor dem Fortsetzen:
+
+```sh
+python scripts/check_handoff.py uebergabe.md --context SOFTWARE --root .
+```
+
+Das Skript liest nur. Es meldet fehlende Abschnitte, Erledigtes ohne Beleg, Zugangsgeheimnisse (ohne sie zu wiederholen), einen falschen Kontext, einen veralteten Stand und mit `--root` geänderte oder fehlende Belegdateien.
+
+- `READY`: Form vollständig. Das bestätigt keine Aussage und erlaubt keine externe Aktion.
+- `INCOMPLETE`: Genannte Punkte ergänzen oder den Stand neu lesen.
+- `BLOCKED`: Nicht weitergeben und nicht fortsetzen. Geheimnis entfernen und beim Anbieter erneuern lassen, oder Kontext mit Peter klären.
+
+Ohne Codeausführung dieselben Punkte von Hand prüfen.
+
 ## Qualitätsgate
 
 Der Empfänger muss ohne den ursprünglichen Chat beantworten können:
@@ -43,3 +59,11 @@ Der Empfänger muss ohne den ursprünglichen Chat beantworten können:
 8. Berechtigungsgrenze
 9. nächste Aktion
 10. Definition of Done
+
+## Einen Softwarestand weitergeben und wieder aufnehmen
+
+- Auftragsreferenz, Phase und Rolle bleiben über die Übergabe gleich. Repository, Ausgangscommit, geprüfter Commit, Zielbaum, freigegebene Pfade und ungesicherte Änderungen einzeln nennen.
+- Jedem Test die Revision zuordnen, die er wirklich geprüft hat. Ein Patch aus einem Commit enthält offene Änderungen im Arbeitsbaum nicht.
+- Nutzen beide Seiten Baton, die Übergabe nur aus dem geprüften und freigegebenen Diff erzeugen, ohne Sitzungsverläufe, Zugangsdaten, fremde Änderungen und ausführbare Startanweisungen. Nach dem Einlesen Referenzen und Umfang erneut prüfen. Für einen reinen Review genügt die lokale Datei.
+- Vor der Übernahme den Patch in einer isolierten Kopie auf den genannten Ausgangsstand anwenden und den Git-Baum vergleichen. Weicht Basis oder Zielbaum ab, den Konflikt am ursprünglichen Auftrag melden und das Ziel unverändert lassen.
+- Ein bestätigter Empfang belegt weder Ausführung noch Schreibfreigabe.

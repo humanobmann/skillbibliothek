@@ -34,7 +34,7 @@ def main():
         errors.append("datasets must be a non-empty list")
 
     base_url = data.get("base_url", "")
-    if not isinstance(base_url, str) or not base_url.startswith("https://www.parlament.gv.at"):
+    if base_url not in ("https://www.parlament.gv.at", "https://www.parlament.gv.at/"):
         errors.append("base_url must use the official parlament.gv.at HTTPS host")
 
     seen = set()

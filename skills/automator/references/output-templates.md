@@ -47,7 +47,7 @@ Verwende dieses Format, wenn der Nutzer einen Prozess, Ist-Ablauf oder eine Inef
 
 ## Bereich ohne konkreten Prozess
 
-Wenn der Nutzer nur einen Bereich oder Geschaeftstyp nennt und eine Prozessliste will, ausschliesslich diese Tabelle verwenden:
+Wenn der Nutzer nur einen Bereich oder Geschäftstyp nennt und eine Prozessliste will, ausschließlich diese Tabelle verwenden:
 
 ```markdown
 | Prozess zur Automatisierung | Empfohlenes Tool / Methode |
@@ -56,7 +56,7 @@ Wenn der Nutzer nur einen Bereich oder Geschaeftstyp nennt und eine Prozessliste
 | ... | ... |
 ```
 
-Keine Einleitung und keine Erklaerung, wenn der Nutzer explizit Tabellenformat verlangt.
+Keine Einleitung und keine Erklärung, wenn der Nutzer explizit Tabellenformat verlangt.
 
 ## Custom-GPT- oder Agentenkonzept
 

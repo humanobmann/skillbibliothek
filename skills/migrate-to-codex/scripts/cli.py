@@ -256,7 +256,7 @@ def convert_instructions(scope: ScopePaths) -> ConversionResult:
     if not source_file:
         return ConversionResult()
 
-    content = source_file.read_text()
+    content = source_file.read_text(encoding="utf-8-sig")
     payload: ArtifactPayload
     if source_file == scope.source / "AGENTS.md":
         report_item = MigrationReportItem(
@@ -446,7 +446,7 @@ def render_validation_report(report_items: list[MigrationReportItem]) -> str:
 def write_migration_report(target_root: Path, report_text: str) -> None:
     report_path = target_root / MIGRATION_REPORT_PATH
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(f"{report_text.lstrip()}\n")
+    report_path.write_text(f"{report_text.lstrip()}\n", encoding="utf-8")
 
 
 def write_artifact(artifact: PlannedArtifact, target_root: Path) -> None:
@@ -456,7 +456,7 @@ def write_artifact(artifact: PlannedArtifact, target_root: Path) -> None:
     if isinstance(artifact.payload, GeneratedText):
         if target_path.is_symlink():
             target_path.unlink()
-        target_path.write_text(artifact.payload.content)
+        target_path.write_text(artifact.payload.content, encoding="utf-8")
         return
 
     if isinstance(artifact.payload, SourceSymlink):

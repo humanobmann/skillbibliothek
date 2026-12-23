@@ -1,6 +1,6 @@
 ---
 name: social-content-engine
-description: Entwirf und betreibe ein wiederverwendbares Social-Content-System über mehrere Plattformen: Themenfelder, Formate, Ideenaufnahme, Produktion, Repurposing, Redaktionsplanung, Experimente, KPI und Governance. Verwenden für Content-Strategie und wiederkehrende Produktion, nicht für die Optimierung eines einzelnen Posts. Für einzelne Plattforminhalte an die vorhandenen Facebook-, Instagram-, TikTok-, YouTube- oder LinkedIn-Skills delegieren.
+description: "Entwirf und betreibe ein wiederverwendbares Social-Content-System über mehrere Plattformen: Themenfelder, Formate, Ideenaufnahme, Produktion, Repurposing, Redaktionsplanung, Experimente, KPI und Governance. Verwenden für Content-Strategie und wiederkehrende Produktion, nicht für die Optimierung eines einzelnen Posts. Für einzelne Plattforminhalte an die vorhandenen Facebook-, Instagram-, TikTok-, YouTube- oder LinkedIn-Skills delegieren."
 ---
 
 # Social Content Engine
@@ -31,6 +31,8 @@ Baue ein Content-Betriebssystem, kein loses Ideenboard.
 - Ranking/Discovery plattformübergreifend → `social-platform-algorithm-core`
 - persönliche Stimme → `peter-schuller-schreibstil`
 - politische Absenderrolle → zuständiger Politik-Skill
+
+Vor der Freigabe mehrerer Beiträge `scripts/check_post.py` aus `social-platform-algorithm-core` ausführen, sofern Skripte laufen können. Sonst dieselben Punkte von Hand prüfen und das sagen.
 
 ## Ausgabe
 

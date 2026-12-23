@@ -1,5 +1,8 @@
 interface:
-  display_name: Instagram Hashtag Research
-  short_description: Recherchiert aktuelle Instagram-Hashtags evidenzbasiert ohne MCP, Docker oder Serverinstallation und erfindet keine Trend- oder Reichweitenwerte.
+  display_name: "Instagram Hashtag Research"
+  short_description: "Aktuelle Hashtags mit Beleg, ohne erfundene Trends"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: "Nutze $instagram-hashtag-research, um passende Hashtags für diesen Beitrag zu recherchieren."
 policy:
   allow_implicit_invocation: true

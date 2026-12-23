@@ -94,8 +94,12 @@ name plus a rare institutional term is often a better query than any operator.
 
 ## Find exposed files — authorized discovery only
 
-Run this section against estates you own or are contracted to assess. The
-queries are unremarkable; the ethics are entirely in the scoping. Finding a
+**Gate:** run this section only against estates you own or that a written order names. Before the first
+query, record the target, the authority, its end date and the reporting contact; the case record and
+`case_gate.py` in `journalistic-osint-governance` check exactly this. Without it, do not adapt these
+queries to a real domain. Report hits redacted: type, location and date, never the value.
+
+The queries are unremarkable; the ethics are entirely in the scoping. Finding a
 misconfiguration through a search index is passive, because the engine already
 crawled it. Fetching, downloading, or using what you find is not, and doing it
 outside an authorization is where practitioners get themselves prosecuted.

@@ -138,13 +138,14 @@ Two tools do the bulk of this work. Run both — their detector sets and their
 false-positive profiles differ.
 
 ```bash
-# Local clone, full history
-trufflehog git file://./repo.git
+# Local clone, full history, no live test of the keys
+trufflehog git file://./repo.git --no-verification
 
 # A remote repository or a whole organisation
-trufflehog github --org=example-org
+trufflehog github --org=example-org --no-verification
 
-# Verified findings only
+# Verified findings only: tests every key at the provider.
+# Only if the written order explicitly allows live verification.
 trufflehog git file://./repo.git --results=verified
 ```
 
@@ -157,9 +158,9 @@ assessment this is usually fine and often expected; outside one, think hard, and
 disable verification if you have any doubt.
 
 ```bash
-gitleaks detect --source=. -v
-gitleaks detect --source=. --report-format json --report-path gitleaks.json
-gitleaks detect --source=. --log-opts='--all --since=2020-01-01'
+gitleaks git --redact -v .
+gitleaks git --redact --report-format json --report-path gitleaks.json .
+gitleaks git --redact --log-opts='--all --since=2020-01-01' .
 ```
 
 Gitleaks is rule-driven and pattern-based, with no verification step, which

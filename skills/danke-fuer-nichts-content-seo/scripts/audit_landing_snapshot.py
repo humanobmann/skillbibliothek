@@ -30,6 +30,7 @@ class SnapshotParser(HTMLParser):
         self.forms = 0
         self.jsonld: list[str] = []
         self._in_script = False
+        self._in_style = False
         self._in_jsonld = False
         self._jsonld_parts: list[str] = []
         self.text_parts: list[str] = []
@@ -53,9 +54,12 @@ class SnapshotParser(HTMLParser):
             self.links.append({"href": data.get("href", ""), "text": ""})
             self._current_link = len(self.links) - 1
         elif tag == "img":
-            self.images.append({"src": data.get("src", ""), "alt": data.get("alt", "")})
+            self.images.append({"src": data.get("src", ""), "alt": data.get("alt", ""),
+                                "has_alt": "alt" in data or data.get("role") == "presentation"})
         elif tag == "form":
             self.forms += 1
+        elif tag in ("style", "template"):
+            self._in_style = True
         elif tag == "script":
             self._in_script = True
             if data.get("type", "").lower() == "application/ld+json":
@@ -77,11 +81,15 @@ class SnapshotParser(HTMLParser):
             self._in_script = False
         elif tag == "a":
             self._current_link = None
+        elif tag in ("style", "template"):
+            self._in_style = False
 
     def handle_data(self, data: str) -> None:
         if self._in_script:
             if self._in_jsonld:
                 self._jsonld_parts.append(data)
+            return
+        if self._in_style:
             return
         text = re.sub(r"\s+", " ", data).strip()
         if not text:
@@ -121,6 +129,41 @@ def jsonld_types(blocks: list[str]) -> tuple[list[str], int]:
     return types, invalid
 
 
+def isbn13_valid(value: str) -> bool:
+    digits = re.sub(r"[-\s]", "", value)
+    if not re.fullmatch(r"97[89]\d{10}", digits):
+        return False
+    return sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(digits)) % 10 == 0
+
+
+def jsonld_isbns(blocks: list[str]) -> list[str]:
+    """ISBN values of all JSON-LD objects; broken blocks are reported elsewhere."""
+    found: list[str] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            entry = value.get("isbn")
+            found.extend(str(item) for item in (entry if isinstance(entry, list) else [entry]) if item)
+            for child in value.values():
+                walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child)
+
+    for block in blocks:
+        try:
+            walk(json.loads(block))
+        except (json.JSONDecodeError, TypeError):
+            continue
+    return found
+
+
+def isbn_visible(isbn: str, visible: str) -> bool:
+    digits = re.sub(r"\D", "", isbn)
+    pattern = r"(?<!\d)" + r"[-\s]*".join(re.escape(char) for char in digits) + r"(?!\d)"
+    return bool(digits and re.search(pattern, visible))
+
+
 def audit(html: str, expected_isbns: list[str]) -> dict[str, Any]:
     parser = SnapshotParser()
     parser.feed(html)
@@ -131,7 +174,8 @@ def audit(html: str, expected_isbns: list[str]) -> dict[str, Any]:
     h1 = [text for level, text in parser.headings if level == 1]
     levels = [level for level, _ in parser.headings]
     heading_jumps = sum(1 for previous, current in zip(levels, levels[1:]) if current > previous + 1)
-    missing_alt = [image["src"] for image in parser.images if not image["alt"].strip()]
+    missing_alt = [image["src"] for image in parser.images if not image["has_alt"]]
+    decorative = sum(1 for image in parser.images if image["has_alt"] and not image["alt"].strip())
     empty_links = [link for link in parser.links if not link["href"].strip()]
     insecure_links = [link["href"] for link in parser.links if link["href"].startswith("http://")]
     legal_hrefs = [
@@ -151,6 +195,13 @@ def audit(html: str, expected_isbns: list[str]) -> dict[str, Any]:
         risks.append("Canonical fehlt oder ist nicht eindeutig.")
     if invalid_jsonld:
         risks.append(f"{invalid_jsonld} JSON-LD-Blöcke sind ungültig.")
+    robots = " ".join(parser.meta.get(key, "") for key in ("robots", "googlebot")).lower()
+    if "noindex" in robots or re.search(r"\bnone\b", robots):
+        risks.append("Seite ist per Meta-Robots von der Suche ausgeschlossen (noindex).")
+    if any(kind in types for kind in ("AggregateRating", "Review")):
+        warnings.append("Bewertung in JSON-LD gefunden. Nur mit echter, sichtbarer Bewertung zulässig.")
+    if not parser.meta.get("og:image"):
+        warnings.append("Vorschaubild (og:image) fehlt.")
     if "Book" not in types:
         warnings.append("Kein Book-Typ in JSON-LD gefunden.")
     if not parser.lang.lower().startswith("de"):
@@ -168,10 +219,16 @@ def audit(html: str, expected_isbns: list[str]) -> dict[str, Any]:
     if visible.count("©") > 1:
         warnings.append("Mehrere Copyright-Zeichen deuten auf doppelten Footer hin.")
     for isbn in expected_isbns:
-        digits = re.sub(r"\D", "", isbn)
-        pattern = r"(?<!\d)" + r"[-\s]*".join(re.escape(char) for char in digits) + r"(?!\d)"
-        if digits and not re.search(pattern, visible):
+        if not isbn13_valid(isbn):
+            risks.append(f"Erwartete ISBN {isbn} hat eine falsche Prüfziffer oder Länge.")
+        elif not isbn_visible(isbn, visible):
             risks.append(f"Erwartete ISBN {isbn} ist im sichtbaren Text nicht gefunden worden.")
+
+    for isbn in dict.fromkeys(jsonld_isbns(parser.jsonld)):
+        if not isbn13_valid(isbn):
+            risks.append(f"ISBN {isbn} in JSON-LD hat eine falsche Prüfziffer oder Länge.")
+        elif not isbn_visible(isbn, visible):
+            risks.append(f"ISBN {isbn} steht in JSON-LD, aber nicht im sichtbaren Text.")
 
     return {
         "status": "STOP" if risks else ("CHECK" if warnings else "READY"),
@@ -185,6 +242,7 @@ def audit(html: str, expected_isbns: list[str]) -> dict[str, Any]:
         "links": len(parser.links),
         "images": len(parser.images),
         "images_missing_alt": len(missing_alt),
+        "images_decorative": decorative,
         "forms": parser.forms,
         "jsonld_blocks": len(parser.jsonld),
         "jsonld_types": sorted(set(types)),

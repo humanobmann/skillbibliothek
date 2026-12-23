@@ -58,3 +58,4 @@ Vor Abschluss prüfen:
 * Standards und Bedrohungsmodell: [references/standards.md](references/standards.md)
 * Beispiele: [references/examples.md](references/examples.md)
 * Deterministische Manifestprüfung: `scripts/validate_agent_run_contract.py`
+* Delegation prüfen: `scripts/validate_agent_run_contract.py kind.json --parent eltern.json` lehnt weitere Werkzeuge, höhere Budgets und Selbstdelegation ab

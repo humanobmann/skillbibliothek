@@ -1,9 +1,8 @@
 interface:
-  display_name: Facebook-Text verbessern
-  short_description: Überarbeitet Facebook-Beiträge für Klarheit, Glaubwürdigkeit,
-    mobile Lesbarkeit und eine passende Handlungsaufforderung – ohne Algorithmusmythen,
-    Clickbait oder Engagement-Bait.
+  display_name: "Facebook-Text verbessern"
+  short_description: "Facebook-Beiträge klar und glaubwürdig überarbeiten"
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
+  default_prompt: "Nutze $facebook-text-optimizer, um diesen Facebook-Beitrag zu überarbeiten."
 policy:
   allow_implicit_invocation: true

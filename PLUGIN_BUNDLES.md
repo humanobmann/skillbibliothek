@@ -22,16 +22,16 @@ Jeder Skill wird genau einem Paket zugeordnet. Skills werden inklusive ihrer Ref
 
 | Paket | Skills | Version |
 |---|---:|---:|
-| skillbibliothek-research | 10 | 1.0.2 |
-| skillbibliothek-osint | 28 | 1.0.0 |
-| skillbibliothek-social | 12 | 1.0.2 |
-| skillbibliothek-design | 9 | 2.2.0 |
-| skillbibliothek-development | 23 | 1.0.1 |
-| skillbibliothek-security | 11 | 1.0.0 |
-| skillbibliothek-politik-at | 7 | 1.0.2 |
-| skillbibliothek-publishing | 5 | 1.0.0 |
-| skillbibliothek-automation | 15 | 1.0.3 |
-| skillbibliothek-danke-fuer-nichts | 4 | 1.0.0 |
+| skillbibliothek-research | 10 | 1.0.3 |
+| skillbibliothek-osint | 28 | 1.0.1 |
+| skillbibliothek-social | 12 | 1.0.3 |
+| skillbibliothek-design | 9 | 2.3.0 |
+| skillbibliothek-development | 23 | 1.0.2 |
+| skillbibliothek-security | 11 | 1.0.1 |
+| skillbibliothek-politik-at | 7 | 1.0.3 |
+| skillbibliothek-publishing | 5 | 1.0.1 |
+| skillbibliothek-automation | 15 | 1.0.4 |
+| skillbibliothek-danke-fuer-nichts | 4 | 1.0.1 |
 | skillbibliothek-verein | 1 | 1.0.0 |
 
 Gesamt: **125 Skills**, genau einmal gebündelt.

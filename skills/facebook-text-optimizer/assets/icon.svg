@@ -1,10 +1,1 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_3221_190719)">
-<path d="M12 21.3724C11.7111 21.3724 11.4111 21.2724 11.1111 21.0835C2.84445 15.9057 1.72223 12.0724 1.72223 9.07237C1.72223 5.48349 4.53334 2.62793 8.01112 2.62793C9.36667 2.62793 10.9333 3.06126 12 4.25015C13.0667 3.06126 14.6333 2.62793 15.9889 2.62793C19.4667 2.62793 22.2778 5.48349 22.2778 9.07237C22.2778 12.0724 21.1556 15.9057 12.8889 21.0835C12.5889 21.2724 12.2889 21.3724 12 21.3724Z" fill="#F75858"/>
-</g>
-<defs>
-<clipPath id="clip0_3221_190719">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Facebook-Text verbessern"><rect x="5" y="5" width="246" height="246" rx="54" fill="#132c41"/><path d="M72 48h80l36 36v112a12 12 0 0 1-12 12H72a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12z" fill="#f0f5f8"/><path d="M152 48v36h36z" fill="#c9dbe5"/><rect x="82" y="104" width="60" height="10" rx="5" fill="#567a96"/><rect x="82" y="128" width="60" height="10" rx="5" fill="#567a96"/><path d="M126 178l60-60 24 24-60 60-32 8z" fill="#0d9488"/><path d="M118 210l8-32 24 24z" fill="#c9dbe5"/></svg>

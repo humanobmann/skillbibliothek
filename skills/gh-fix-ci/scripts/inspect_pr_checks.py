@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""Inspect failing PR checks and show the part of the job log that explains the failure.
+
+Changed for skillbibliothek-development 1.1.0: uses the fields gh really offers, reads
+the log of the failed job instead of the whole run, and always prints JSON with --json.
+"""
 from __future__ import annotations
 
 import argparse
@@ -9,12 +14,14 @@ import sys
 from pathlib import Path
 from shutil import which
 from typing import Any, Iterable, Sequence
+from urllib.parse import urlsplit
 
 FAILURE_CONCLUSIONS = {
     "failure",
     "cancelled",
     "timed_out",
     "action_required",
+    "startup_failure",
 }
 
 FAILURE_STATES = {
@@ -23,9 +30,19 @@ FAILURE_STATES = {
     "cancelled",
     "timed_out",
     "action_required",
+    "startup_failure",
 }
 
-FAILURE_BUCKETS = {"fail"}
+FAILURE_BUCKETS = {"fail", "cancel"}
+CHECK_FIELDS = ("name", "state", "bucket", "link", "startedAt", "completedAt", "workflow")
+
+# "0 failed" or "fail-fast" name no failure and must not steer the snippet.
+HARMLESS_MARKERS = re.compile(
+    r"\b(?:0|no|zero)\s+(?:errors?|fail(?:ed|ures?|ing)?)\b|\b(?:errors?|fail(?:ed|ures?))\s*[:=]\s*0\b|fail-fast",
+    re.IGNORECASE,
+)
+ACTIONS_ERROR = "##[error]"
+EXIT_CODE_LINE = "process completed with exit code"
 
 FAILURE_MARKERS = (
     "error",
@@ -40,6 +57,7 @@ FAILURE_MARKERS = (
     "segmentation fault",
 )
 
+CLI_TIMEOUT = 90
 DEFAULT_MAX_LINES = 160
 DEFAULT_CONTEXT_LINES = 30
 PENDING_LOG_MARKERS = (
@@ -55,23 +73,36 @@ class GhResult:
         self.stderr = stderr
 
 
+def cli_path(name: str, cwd: Path) -> str:
+    """The installed program, never a file of that name inside the checked-out repository."""
+    found = which(name)
+    if found is None:
+        raise FileNotFoundError(f"{name} is not installed or not on PATH")
+    folder = cwd.resolve()
+    root = next((p for p in (folder, *folder.parents) if (p / ".git").exists()), folder)
+    program = Path(found)
+    if not program.is_absolute() or program.resolve().is_relative_to(root):
+        raise FileNotFoundError(f"{name} was only found inside the repository and is not started from there")
+    return found
+
+
 def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
-    process = subprocess.run(
-        ["gh", *args],
-        cwd=cwd,
-        text=True,
-        capture_output=True,
-    )
-    return GhResult(process.returncode, process.stdout, process.stderr)
+    code, stdout, stderr = run_gh_command_raw(args, cwd)
+    return GhResult(code, stdout.decode("utf-8", errors="replace"), stderr)
 
 
 def run_gh_command_raw(args: Sequence[str], cwd: Path) -> tuple[int, bytes, str]:
-    process = subprocess.run(
-        ["gh", *args],
-        cwd=cwd,
-        capture_output=True,
-    )
-    stderr = process.stderr.decode(errors="replace")
+    try:
+        process = subprocess.run(
+            [cli_path("gh", cwd), *args],
+            cwd=cwd,
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=CLI_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, b"", f"gh gave no answer within {CLI_TIMEOUT} seconds"
+    stderr = process.stderr.decode("utf-8", errors="replace")
     return process.returncode, process.stdout, stderr
 
 
@@ -95,7 +126,11 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    repo_root = find_git_root(Path(args.repo))
+    try:
+        repo_root = find_git_root(Path(args.repo))
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     if repo_root is None:
         print("Error: not inside a Git repository.", file=sys.stderr)
         return 1
@@ -112,8 +147,13 @@ def main() -> int:
         return 1
 
     failing = [c for c in checks if is_failing(c)]
+    pending = [_redact(str(c.get("name", ""))) for c in checks if c not in failing and is_pending(c)]
     if not failing:
-        print(f"PR #{pr_value}: no failing checks detected.")
+        if args.json:
+            print(json.dumps({"pr": pr_value, "results": [], "pending": pending}, indent=2))
+        else:
+            print(f"PR #{pr_value}: no failing checks detected.")
+            render_pending(pending)
         return 0
 
     results = []
@@ -128,19 +168,22 @@ def main() -> int:
         )
 
     if args.json:
-        print(json.dumps({"pr": pr_value, "results": results}, indent=2))
+        print(json.dumps({"pr": pr_value, "results": results, "pending": pending}, indent=2))
     else:
         render_results(pr_value, results)
+        render_pending(pending)
 
     return 1
 
 
 def find_git_root(start: Path) -> Path | None:
     result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
+        [cli_path("git", start), "rev-parse", "--show-toplevel"],
         cwd=start,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
+        timeout=15,
     )
     if result.returncode != 0:
         return None
@@ -148,8 +191,10 @@ def find_git_root(start: Path) -> Path | None:
 
 
 def ensure_gh_available(repo_root: Path) -> bool:
-    if which("gh") is None:
-        print("Error: gh is not installed or not on PATH.", file=sys.stderr)
+    try:
+        cli_path("gh", repo_root)
+    except FileNotFoundError as error:
+        print(f"Error: {error}.", file=sys.stderr)
         return False
     result = run_gh_command(["auth", "status"], cwd=repo_root)
     if result.returncode == 0:
@@ -172,7 +217,7 @@ def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
     except json.JSONDecodeError:
         print("Error: unable to parse PR JSON.", file=sys.stderr)
         return None
-    number = data.get("number")
+    number = data.get("number") if isinstance(data, dict) else None
     if not number:
         print("Error: no PR number found.", file=sys.stderr)
         return None
@@ -180,25 +225,17 @@ def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
 
 
 def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
-    primary_fields = ["name", "state", "conclusion", "detailsUrl", "startedAt", "completedAt"]
     result = run_gh_command(
-        ["pr", "checks", pr_value, "--json", ",".join(primary_fields)],
+        ["pr", "checks", pr_value, "--json", ",".join(CHECK_FIELDS)],
         cwd=repo_root,
     )
     if result.returncode != 0:
         message = "\n".join(filter(None, [result.stderr, result.stdout])).strip()
         available_fields = parse_available_fields(message)
         if available_fields:
-            fallback_fields = [
-                "name",
-                "state",
-                "bucket",
-                "link",
-                "startedAt",
-                "completedAt",
-                "workflow",
+            selected_fields = [
+                field for field in (*CHECK_FIELDS, "conclusion", "detailsUrl") if field in available_fields
             ]
-            selected_fields = [field for field in fallback_fields if field in available_fields]
             if not selected_fields:
                 print("Error: no usable fields available for gh pr checks.", file=sys.stderr)
                 return None
@@ -221,7 +258,7 @@ def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
     if not isinstance(data, list):
         print("Error: unexpected checks JSON shape.", file=sys.stderr)
         return None
-    return data
+    return [check for check in data if isinstance(check, dict)]
 
 
 def is_failing(check: dict[str, Any]) -> bool:
@@ -235,17 +272,51 @@ def is_failing(check: dict[str, Any]) -> bool:
     return bucket in FAILURE_BUCKETS
 
 
+def is_pending(check: dict[str, Any]) -> bool:
+    return normalize_field(check.get("bucket")) == "pending"
+
+
+# A named secret loses its value; the words around it stay, they may be the failure.
+SECRET_FIELD = re.compile(
+    r"(?i)((?:^|[^a-z0-9])(?:authorization|cookie|password|passwd|token|secret|api[_-]?key)\b[\"']?\s*[:=]\s*)\S.*"
+)
+SECRET_VALUE = re.compile(r"(?:gh[pousr]_|github_pat_|nvapi-|sk-)[\w-]{12,}|(?<=://)[^\s/?#@]+@")
+URL_DETAILS = re.compile(r"(https?://[^\s?#]+)[?#]\S*")
+CONTROL = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def _redact(text: str) -> str:
+    """Remove secrets before a snippet is chosen, printed or handed on."""
+    return "\n".join(
+        URL_DETAILS.sub(r"\1", SECRET_VALUE.sub("[redacted]", SECRET_FIELD.sub(r"\1[redacted]", CONTROL.sub("", line))))
+        for line in text.split("\n")
+    )
+
+
+def _public_link(value: Any) -> str:
+    """The link without query and fragment, or nothing when it carries a login or is malformed."""
+    if not isinstance(value, str) or re.search(r"[\s\x00-\x1f\\]", value):
+        return ""
+    try:
+        parts = urlsplit(value)
+        if parts.scheme not in {"http", "https"} or not parts.hostname or "@" in parts.netloc or parts.port == 0:
+            return ""
+    except ValueError:
+        return ""
+    return parts._replace(query="", fragment="").geturl()
+
+
 def analyze_check(
     check: dict[str, Any],
     repo_root: Path,
     max_lines: int,
     context: int,
 ) -> dict[str, Any]:
-    url = check.get("detailsUrl") or check.get("link") or ""
+    url = _public_link(check.get("detailsUrl") or check.get("link"))
     run_id = extract_run_id(url)
     job_id = extract_job_id(url)
     base: dict[str, Any] = {
-        "name": check.get("name", ""),
+        "name": _redact(str(check.get("name", ""))),
         "detailsUrl": url,
         "runId": run_id,
         "jobId": job_id,
@@ -256,12 +327,18 @@ def analyze_check(
         base["note"] = "No GitHub Actions run id detected in detailsUrl."
         return base
 
-    metadata = fetch_run_metadata(run_id, repo_root)
+    repo = extract_repo(url)
+    metadata = {
+        key: _redact(value) if isinstance(value, str) else value
+        for key, value in (fetch_run_metadata(run_id, repo_root, repo) or {}).items()
+    }
     log_text, log_error, log_status = fetch_check_log(
         run_id=run_id,
         job_id=job_id,
         repo_root=repo_root,
+        repo=repo,
     )
+    log_text, log_error = _redact(log_text), _redact(log_error)
 
     if log_status == "pending":
         base["status"] = "log_pending"
@@ -279,7 +356,7 @@ def analyze_check(
 
     snippet = extract_failure_snippet(log_text, max_lines=max_lines, context=context)
     base["status"] = "ok"
-    base["run"] = metadata or {}
+    base["run"] = metadata
     base["logSnippet"] = snippet
     base["logTail"] = tail_lines(log_text, max_lines)
     return base
@@ -307,7 +384,17 @@ def extract_job_id(url: str) -> str | None:
     return None
 
 
-def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
+def extract_repo(url: str) -> str | None:
+    """HOST/OWNER/REPO of the check, which may differ from the local checkout."""
+    match = re.match(r"https?://([^/]+/[^/]+/[^/]+)/(?:actions/)?runs/", url or "")
+    return match.group(1) if match else None
+
+
+def repo_flag(repo: str | None) -> list[str]:
+    return ["--repo", repo] if repo else []
+
+
+def fetch_run_metadata(run_id: str, repo_root: Path, repo: str | None = None) -> dict[str, Any] | None:
     fields = [
         "conclusion",
         "status",
@@ -318,7 +405,7 @@ def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
         "headSha",
         "url",
     ]
-    result = run_gh_command(["run", "view", run_id, "--json", ",".join(fields)], cwd=repo_root)
+    result = run_gh_command(["run", "view", run_id, "--json", ",".join(fields), *repo_flag(repo)], cwd=repo_root)
     if result.returncode != 0:
         return None
     try:
@@ -334,13 +421,24 @@ def fetch_check_log(
     run_id: str,
     job_id: str | None,
     repo_root: Path,
+    repo: str | None = None,
 ) -> tuple[str, str, str]:
-    log_text, log_error = fetch_run_log(run_id, repo_root)
+    if job_id:  # the failed steps of exactly this job
+        job_view, _ = fetch_view_log(["--job", job_id, "--log-failed"], repo_root, repo)
+        if job_view.strip():
+            return job_view, "", "ok"
+        job_log, _ = fetch_job_log(job_id, repo_root, repo)
+        if job_log.strip():
+            return job_log, "", "ok"
+
+    log_text, log_error = fetch_view_log([run_id, "--log-failed"], repo_root, repo)
+    if not log_error and not log_text.strip():
+        log_text, log_error = fetch_view_log([run_id, "--log"], repo_root, repo)
     if not log_error:
         return log_text, "", "ok"
 
     if is_log_pending_message(log_error) and job_id:
-        job_log, job_error = fetch_job_log(job_id, repo_root)
+        job_log, job_error = fetch_job_log(job_id, repo_root, repo)
         if job_log:
             return job_log, "", "ok"
         if job_error and is_log_pending_message(job_error):
@@ -355,20 +453,22 @@ def fetch_check_log(
     return "", log_error, "error"
 
 
-def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
-    result = run_gh_command(["run", "view", run_id, "--log"], cwd=repo_root)
+def fetch_view_log(args: Sequence[str], repo_root: Path, repo: str | None) -> tuple[str, str]:
+    result = run_gh_command(["run", "view", *args, *repo_flag(repo)], cwd=repo_root)
     if result.returncode != 0:
         error = (result.stderr or result.stdout or "").strip()
         return "", error or "gh run view failed"
     return result.stdout, ""
 
 
-def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
-    repo_slug = fetch_repo_slug(repo_root)
+def fetch_job_log(job_id: str, repo_root: Path, repo: str | None = None) -> tuple[str, str]:
+    host, _, repo_slug = (repo or "").partition("/")
+    repo_slug = repo_slug or fetch_repo_slug(repo_root)
     if not repo_slug:
         return "", "Error: unable to resolve repository name for job logs."
     endpoint = f"/repos/{repo_slug}/actions/jobs/{job_id}/logs"
-    returncode, stdout_bytes, stderr = run_gh_command_raw(["api", endpoint], cwd=repo_root)
+    host_flag = ["--hostname", host] if host else []
+    returncode, stdout_bytes, stderr = run_gh_command_raw(["api", *host_flag, endpoint], cwd=repo_root)
     if returncode != 0:
         message = (stderr or stdout_bytes.decode(errors="replace")).strip()
         return "", message or "gh api job logs failed"
@@ -385,7 +485,7 @@ def fetch_repo_slug(repo_root: Path) -> str | None:
         data = json.loads(result.stdout or "{}")
     except json.JSONDecodeError:
         return None
-    name_with_owner = data.get("nameWithOwner")
+    name_with_owner = data.get("nameWithOwner") if isinstance(data, dict) else None
     if not name_with_owner:
         return None
     return str(name_with_owner)
@@ -433,20 +533,25 @@ def extract_failure_snippet(log_text: str, max_lines: int, context: int) -> str:
     if marker_index is None:
         return "\n".join(lines[-max_lines:])
 
-    start = max(0, marker_index - context)
-    end = min(len(lines), marker_index + context)
-    window = lines[start:end]
-    if len(window) > max_lines:
-        window = window[-max_lines:]
-    return "\n".join(window)
+    # Keep the marker inside the window even when max_lines is smaller than the context.
+    start = max(0, marker_index - min(context, max_lines - 1))
+    end = min(len(lines), marker_index + context + 1, start + max_lines)
+    return "\n".join(lines[start:end])
 
 
 def find_failure_index(lines: Sequence[str]) -> int | None:
-    for idx in range(len(lines) - 1, -1, -1):
-        lowered = lines[idx].lower()
+    """First annotated error, else the last line naming a failure, else the exit code line."""
+    exit_line = None
+    for idx, line in enumerate(lines):
+        if ACTIONS_ERROR in line:
+            if EXIT_CODE_LINE not in line.lower():
+                return idx
+            exit_line = idx if exit_line is None else exit_line
+    for idx in range((len(lines) if exit_line is None else exit_line) - 1, -1, -1):
+        lowered = HARMLESS_MARKERS.sub("", lines[idx]).lower()
         if any(marker in lowered for marker in FAILURE_MARKERS):
             return idx
-    return None
+    return exit_line
 
 
 def tail_lines(text: str, max_lines: int) -> str:
@@ -499,6 +604,11 @@ def render_results(pr_number: str, results: Iterable[dict[str, Any]]) -> None:
         else:
             print("No snippet available.")
     print("-" * 60)
+
+
+def render_pending(pending: Sequence[str]) -> None:
+    if pending:
+        print(f"Still pending ({len(pending)}): {', '.join(pending)}")
 
 
 def indent_block(text: str, prefix: str = "  ") -> str:

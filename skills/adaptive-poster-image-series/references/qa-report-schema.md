@@ -7,7 +7,7 @@
       "slot": 1,
       "file": "01.png",
       "visual_reviewed": true,
-      "review_notes": "Konkrete Beobachtung zu sichtbarem Text, Referenz-DNA, fertigem Grafikdesign, Hierarchie, Motiv, Glaubwuerdigkeit und mobiler Lesbarkeit.",
+      "review_notes": "Konkrete Beobachtung zu sichtbarem Text, Referenz-DNA, fertigem Grafikdesign, Hierarchie, Motiv, Glaubwürdigkeit und mobiler Lesbarkeit.",
       "issues": [],
       "hard_gates": {
         "single_image": true,
@@ -78,4 +78,4 @@
 
 Exakt zehn Items sind Pflicht.
 
-Jede Enddatei muss tatsaechlich angesehen worden sein. Safe-Zone-Gates werden gegen das aktive Profil aus `platform-safe-zones.md` geprueft und sind bei Plattformadaptionen zwingend. Alle Hard Gates muessen `true` sein, `issues` leer, jeder Score 4 oder 5 und Summe mindestens 44 von 50.
+Jede Enddatei muss tatsächlich angesehen worden sein. Safe-Zone-Gates werden gegen das aktive Profil aus `platform-safe-zones.md` geprüft und sind bei Plattformadaptionen zwingend. Alle Hard Gates müssen `true` sein, `issues` leer, jeder Score 4 oder 5 und Summe mindestens 44 von 50.

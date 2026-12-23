@@ -15,7 +15,8 @@
     {
       "label": "Faktenstatus",
       "value": "zu prüfen",
-      "note": "Quelle, Zeitraum, Einheit und Bezugsbasis ergänzen."
+      "note": "Quelle, Zeitraum, Einheit und Bezugsbasis ergänzen.",
+      "source": "Testquelle A, Stand [Datum]"
     },
     {
       "label": "Zuständigkeit",
@@ -44,6 +45,7 @@
     "Welche Stelle ist für die Umsetzung zuständig?"
   ],
   "kernforderung": "Konkrete, zuständige und überprüfbare Forderung ergänzen.",
+  "naechster_schritt": "Zuständigkeit klären und Quellen vor der politischen Freigabe eintragen.",
   "sources": [
     "Testdatensatz ohne reale Quellen. Vor inhaltlicher Nutzung vollständig ersetzen."
   ]

@@ -42,6 +42,32 @@ FORBIDDEN_IN_SLOT_INSTRUCTION = {
 }
 
 
+def contains_batch_term(folded: str, term: str) -> bool:
+    """Match a term without hitting names such as Ingrid or counts such as 110 Bilder."""
+    if term == "grid":
+        return re.search(r"(?<![a-zäöüß])grid", folded) is not None
+    if term[0].isdigit():
+        return re.search(rf"(?<!\d){re.escape(term)}", folded) is not None
+    return term in folded
+
+
+def batch_status(data: dict[str, Any]) -> dict[str, Any]:
+    """Name finished and open slots, so an interrupted batch continues at the right place."""
+    items = sorted(data["items"], key=lambda item: item["slot"])
+    done = [i["slot"] for i in items if i.get("status") == "valid"]
+    unproven = [
+        i["slot"] for i in items
+        if i.get("status") == "valid"
+        and not (isinstance(i.get("review"), dict) and i["review"].get("passed") is True
+                 and (i.get("output_file_id") or i.get("output_path")))
+    ]
+    active = [i["slot"] for i in items if i.get("status") == "active"]
+    todo = [i["slot"] for i in items if i.get("status") not in {"valid", "active"}]
+    following = (unproven + active + todo)[:1]
+    return {"valid": done, "valid_without_evidence": unproven, "active": active, "open": todo,
+            "next_slot": following[0] if following else None}
+
+
 def nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -114,7 +140,7 @@ def validate_manifest(data: Any, check_source_paths: bool = False) -> list[str]:
             errors.append(f"{label}: instruction is required")
         folded = instruction.casefold()
         for term in FORBIDDEN_IN_SLOT_INSTRUCTION:
-            if term.casefold() in folded:
+            if contains_batch_term(folded, term.casefold()):
                 errors.append(f"{label}: instruction contains batch term {term!r}")
 
         output_name = str(raw.get("output_name", "") or "").strip()
@@ -168,6 +194,7 @@ def main() -> int:
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--check-source-paths", action="store_true")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--status", action="store_true", help="also print finished slots and the next slot")
     args = parser.parse_args()
 
     try:
@@ -181,6 +208,9 @@ def main() -> int:
 
     errors = validate_manifest(data, check_source_paths=args.check_source_paths)
     report = {"valid": not errors, "errors": errors}
+    if args.status and not errors:
+        report["progress"] = batch_status(data)
+        print(json.dumps(report["progress"], ensure_ascii=False))
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

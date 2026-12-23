@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re, sys, yaml
+import re, sys
 
 root = Path(__file__).resolve().parents[1]
 errors = []
@@ -24,7 +24,8 @@ m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
 if not m:
     errors.append('invalid frontmatter')
 else:
-    fm = yaml.safe_load(m.group(1))
+    # Only top-level "key: value" lines are allowed, so no YAML package is needed.
+    fm = dict(re.findall(r'^([A-Za-z_-]+):[ ]*(.*)$', m.group(1), re.M))
     if fm.get('name') != 'spoe-laimer-projekt-orchestrator': errors.append('wrong skill name')
     if set(fm.keys()) != {'name','description'}: errors.append('frontmatter must contain only name and description')
 for ref in re.findall(r'`(references/[^`]+\.md)`', text):

@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import sys
+from itertools import count
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Sequence
 from xml.sax.saxutils import escape
@@ -65,11 +66,15 @@ def register_fonts() -> Dict[str, str]:
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
         "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        r"C:\Windows\Fonts\arial.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
     ])
     bold = _first_existing([
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
         "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     ])
     if regular:
         pdfmetrics.registerFont(TTFont("DocSans", regular))
@@ -277,6 +282,7 @@ def fact_cards(facts: Sequence[Dict[str, Any]], styles: Dict[str, ParagraphStyle
             [Paragraph(html_text(fact.get("label", "Fakt")), styles["card_label"])],
             [Paragraph(html_text(fact.get("value", "")), styles["card_value"])],
             [Paragraph(html_text(fact.get("note", "")), styles["card_note"])],
+            [Paragraph(html_text("Quelle: " + (clean_text(fact.get("source")) or "offen")), styles["card_note"])],
         ], colWidths=[card_w])
         card.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), PALETTE["soft_grey"]),
@@ -297,7 +303,7 @@ def fact_cards(facts: Sequence[Dict[str, Any]], styles: Dict[str, ParagraphStyle
             row.append(Paragraph("", styles["body"]))
         rows.append(row)
     if not rows:
-        rows = [[Paragraph("Keine Fakten uebergeben.", styles["body"]), Paragraph("", styles["body"])]]
+        rows = [[Paragraph("Keine Fakten übergeben.", styles["body"]), Paragraph("", styles["body"])]]
 
     grid = Table(rows, colWidths=[card_w, card_w], hAlign="LEFT")
     grid.setStyle(TableStyle([
@@ -317,7 +323,7 @@ def bewertung_table(data: Dict[str, Any], styles: Dict[str, ParagraphStyle], wid
     for label in labels:
         rows.append([
             Paragraph(html_text(label), styles["card_label"]),
-            Paragraph(html_text(data.get(label, "zu pruefen")), styles["body"]),
+            Paragraph(html_text(data.get(label, "zu prüfen")), styles["body"]),
         ])
     tbl = Table(rows, colWidths=[width * 0.28, width * 0.72], hAlign="LEFT")
     tbl.setStyle(TableStyle([
@@ -376,7 +382,7 @@ def numbered_sequence(items: Sequence[Any], styles: Dict[str, ParagraphStyle], w
         ]))
         rows.append([token, Paragraph(html_text(item), styles["body"])])
     if not rows:
-        rows = [[Paragraph("", styles["body"]), Paragraph("Keine Schritte uebergeben.", styles["body"])]]
+        rows = [[Paragraph("", styles["body"]), Paragraph("Keine Schritte übergeben.", styles["body"])]]
     tbl = Table(rows, colWidths=[11 * mm, width - 11 * mm], hAlign="LEFT")
     tbl.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -396,7 +402,7 @@ def questions_list(items: Sequence[Any], styles: Dict[str, ParagraphStyle], widt
             Paragraph(html_text(item), styles["small"]),
         ])
     if not rows:
-        rows = [[Paragraph("", styles["card_label"]), Paragraph("Keine Fragen uebergeben.", styles["small"])]]
+        rows = [[Paragraph("", styles["card_label"]), Paragraph("Keine Fragen übergeben.", styles["small"])]]
     tbl = Table(rows, colWidths=[10 * mm, width - 10 * mm], hAlign="LEFT")
     tbl.setStyle(TableStyle([
         ("BOX", (0, 0), (-1, -1), 0.35, PALETTE["line"]),
@@ -442,6 +448,7 @@ def draw_page(canvas, doc, label: str, title: str) -> None:
 
 def build_story(data: Dict[str, Any], styles: Dict[str, ParagraphStyle], width: float) -> List[Any]:
     story: List[Any] = []
+    numbers = count(1)  # optional sections must not leave gaps in the numbering
     label = clean_text(data.get("document_label", "PARLAMENTARISCHES BRIEFING"))
     title = clean_text(data.get("title", "Briefing Note"))
     subtitle = clean_text(data.get("subtitle", "Parlamentarische Arbeitsfassung"))
@@ -457,41 +464,45 @@ def build_story(data: Dict[str, Any], styles: Dict[str, ParagraphStyle], width: 
         story.append(info_box("Zweck", data["purpose"], styles, width, "stone"))
         story.append(Spacer(1, 6 * mm))
 
-    story.append(section("Kurzlage", styles, "1"))
-    story.append(para(data.get("kurzlage", "Kurzlage zu pruefen."), styles, "body"))
+    story.append(section("Kurzlage", styles, str(next(numbers))))
+    story.append(para(data.get("kurzlage", "Kurzlage zu prüfen."), styles, "body"))
     story.append(Spacer(1, 4 * mm))
 
-    story.append(info_box("Politische Hauptlinie", data.get("politische_hauptlinie", "zu pruefen"), styles, width, "soft"))
+    story.append(info_box("Politische Hauptlinie", data.get("politische_hauptlinie", "zu prüfen"), styles, width, "soft"))
     story.append(Spacer(1, 6 * mm))
 
-    story.append(section("Zentrale Fakten", styles, "2"))
+    story.append(section("Zentrale Fakten", styles, str(next(numbers))))
     story.append(fact_cards(data.get("facts", []), styles, width))
     story.append(Spacer(1, 6 * mm))
 
-    story.append(section("Bewertung", styles, "3"))
+    story.append(section("Bewertung", styles, str(next(numbers))))
     story.append(bewertung_table(data.get("bewertung", {}), styles, width))
     story.append(Spacer(1, 7 * mm))
 
-    story.append(section("Line to Take", styles, "4"))
-    story.append(info_box("Sprechlinie", data.get("line_to_take", "zu pruefen"), styles, width, "soft"))
+    story.append(section("Line to Take", styles, str(next(numbers))))
+    story.append(info_box("Sprechlinie", data.get("line_to_take", "zu prüfen"), styles, width, "soft"))
     story.append(Spacer(1, 7 * mm))
 
     objections = data.get("gegenargumente", [])
     if objections:
-        story.append(section("Erwartbare Gegenargumente und Antwortlinie", styles, "5"))
+        story.append(section("Erwartbare Gegenargumente und Antwortlinie", styles, str(next(numbers))))
         story.append(objections_table(objections, styles, width))
         story.append(Spacer(1, 7 * mm))
 
     hebel = data.get("hebel", [])
-    story.append(section("Parlamentarische Hebel", styles, "6"))
+    story.append(section("Parlamentarische Hebel", styles, str(next(numbers))))
     story.append(numbered_sequence(hebel, styles, width))
     story.append(Spacer(1, 7 * mm))
 
     fragen = data.get("fragen", [])
     if fragen:
-        story.append(section("Konkrete Fragen fuer eine parlamentarische Anfrage", styles, "7"))
+        story.append(section("Konkrete Fragen für eine parlamentarische Anfrage", styles, str(next(numbers))))
         story.append(questions_list(fragen, styles, width))
         story.append(Spacer(1, 7 * mm))
+
+    if data.get("naechster_schritt"):
+        story.append(info_box("Ergebnis oder nächster Schritt", data["naechster_schritt"], styles, width, "soft"))
+        story.append(Spacer(1, 6 * mm))
 
     if data.get("kernforderung"):
         story.append(info_box("Kernforderung", data["kernforderung"], styles, width, "stone"))
@@ -580,6 +591,12 @@ def validate_input(data: Dict[str, Any]) -> None:
             raise ValueError(f"gegenargumente[{index}] needs 'einwand' and 'antwort'.")
 
 
+def open_facts(data: Dict[str, Any]) -> List[str]:
+    """Labels of facts without a source. They are printed as "Quelle: offen"."""
+    return [clean_text(f["label"]) for f in data.get("facts", [])
+            if clean_text(f.get("source")).casefold() in ("", "offen")]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build an Austrian parliamentary briefing PDF from JSON.")
     parser.add_argument("input_json", type=Path, help="Path to briefing JSON input")
@@ -594,6 +611,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     print(f"Created {args.output_pdf}")
+    missing = open_facts(data)
+    if missing:
+        print("OFFEN: Fakten ohne Quelle: " + "; ".join(missing), file=sys.stderr)
     return 0
 
 

@@ -53,6 +53,10 @@ def summarize(path, key_indexes, key_fields):
     }
 
 
+def is_count(value):
+    return type(value) is int and value >= 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="Audit count/rows and independent partition coverage for Parliament API responses.")
     parser.add_argument("--base", required=True)
@@ -72,7 +76,7 @@ def main():
         print(f"ERROR: {exc}", file=sys.stderr)
         raise SystemExit(1)
 
-    base_count_matches_rows = isinstance(base["api_count"], int) and base["api_count"] == base["rows"]
+    base_count_matches_rows = is_count(base["api_count"]) and base["api_count"] == base["rows"]
     base_rows_are_unique = base["rows"] == base["unique"]
 
     union = set()
@@ -81,7 +85,7 @@ def main():
     part_output = []
     for part in parts:
         union.update(part["keys"])
-        if isinstance(part["api_count"], int):
+        if is_count(part["api_count"]):
             child_count_sum += part["api_count"]
         else:
             child_counts_numeric = False
@@ -91,7 +95,7 @@ def main():
         base_equals_partition_union = base["keys"] == union
         child_counts_match_parent = (
             child_counts_numeric
-            and isinstance(base["api_count"], int)
+            and is_count(base["api_count"])
             and child_count_sum == base["api_count"]
         )
         status = "PASS" if (
@@ -104,6 +108,10 @@ def main():
         base_equals_partition_union = None
         child_counts_match_parent = None
         status = "PASS" if base_count_matches_rows and base_rows_are_unique else "FAIL"
+
+    if status == "PASS" and base["rows"] == 0:
+        # An empty answer is consistent but proves nothing (wrong filter value or period).
+        status = "EMPTY_UNPROVEN"
 
     result = {
         "status": status,

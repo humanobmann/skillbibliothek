@@ -8,16 +8,16 @@ Bewerte auf sichtbarer Enddatei:
 - korrekte Fakten
 - klare Hierarchie
 - professionelle Typografie
-- glaubwuerdige Bildintegritaet
+- glaubwürdige Bildintegrität
 - mobile Lesbarkeit
 - spezifische statt generische Motivik
-- Zurueckhaltung bei Symbolen und Effekten
-- eigenstaendige Serienrolle
+- Zurückhaltung bei Symbolen und Effekten
+- eigenständige Serienrolle
 - publizierbares Finish
 
 ## Serie
 
-Pruefe:
+Prüfe:
 
 - `ten_individual_files`
 - `no_collage_endproduct`

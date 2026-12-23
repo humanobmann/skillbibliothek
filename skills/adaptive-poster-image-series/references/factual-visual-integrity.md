@@ -2,7 +2,7 @@
 
 ## Grundsatz
 
-Textclaim, Quelle und visuelle Aussage getrennt pruefen. Ein korrekter Satz kann durch ein irrefuehrendes Bild trotzdem eine falsche Behauptung erzeugen.
+Textclaim, Quelle und visuelle Aussage getrennt prüfen. Ein korrekter Satz kann durch ein irreführendes Bild trotzdem eine falsche Behauptung erzeugen.
 
 ## Harte Tatsachen
 
@@ -19,24 +19,24 @@ Diese brauchen einen verifizierten Claim mit Source Tier A oder B.
 
 ## Visual Claim Safety
 
-Nie bildlich staerker behaupten als die Quelle.
+Nie bildlich stärker behaupten als die Quelle.
 
 Beispiele:
 
-- fehlende Entscheidungsgrundlage nicht als heimliche Gelduebergabe zeigen
-- erhoehte Finanzierung nicht automatisch als Korruption visualisieren
+- fehlende Entscheidungsgrundlage nicht als heimliche Geldübergabe zeigen
+- erhöhte Finanzierung nicht automatisch als Korruption visualisieren
 - Kritik an einer Institution nicht mit kriminellen Silhouetten personifizieren
 - offene Frage nicht als bewiesene Schuld darstellen
 
 ## Dokumente und Screenshots
 
-Das Bilderstellungstool darf keine angeblichen Originaldokumente, Rechnungen, E-Mails, Chatverlaeufe, Zeitungsausschnitte oder amtlichen Screenshots nachbauen.
+Das Bilderstellungstool darf keine angeblichen Originaldokumente, Rechnungen, E-Mails, Chatverläufe, Zeitungsausschnitte oder amtlichen Screenshots nachbauen.
 
-Reale Dokumente dienen als Recherchequelle. Wenn der Nutzer einen echten Ausschnitt zeigen will, darf der Skill ihn nicht mit einem generierten Ersatz imitieren. Ohne separate unveraenderte Dokumenteinbettung ausserhalb des Bilderstellungstools ist eine dokumentgetreue Evidence-Crop-Darstellung deshalb nicht Teil dieses Skills.
+Reale Dokumente dienen als Recherchequelle. Wenn der Nutzer einen echten Ausschnitt zeigen will, darf der Skill ihn nicht mit einem generierten Ersatz imitieren. Ohne separate unveränderte Dokumenteinbettung außerhalb des Bilderstellungstools ist eine dokumentgetreue Evidence-Crop-Darstellung deshalb nicht Teil dieses Skills.
 
 ## Zahlen
 
-Zahlen, Einheiten, Zeitraeume und Vergleichsbasis exakt aus dem Claim Ledger uebernehmen. Nach der Bildgenerierung sichtbar erneut kontrollieren.
+Zahlen, Einheiten, Zeiträume und Vergleichsbasis exakt aus dem Claim Ledger übernehmen. Nach der Bildgenerierung sichtbar erneut kontrollieren.
 
 ## Zitate
 
@@ -44,8 +44,8 @@ Zitat wortgetreu verifizieren und als Zitat kennzeichnen. Das Bildtool darf den 
 
 ## Quellen im Bild
 
-Nur kurze Quellenkennung verwenden, wenn sie mobil lesbar ist. Vollstaendige URL oder Fundstelle im begleitenden Quellenmanifest halten.
+Nur kurze Quellenkennung verwenden, wenn sie mobil lesbar ist. Vollständige URL oder Fundstelle im begleitenden Quellenmanifest halten.
 
 ## Endabgleich
 
-Nach jeder Bildausgabe den sichtbaren Text erneut gegen den freigegebenen Plan und das Claim Ledger pruefen. Jede inhaltliche oder typografische Abweichung blockiert den Slot.
+Nach jeder Bildausgabe den sichtbaren Text erneut gegen den freigegebenen Plan und das Claim Ledger prüfen. Jede inhaltliche oder typografische Abweichung blockiert den Slot.

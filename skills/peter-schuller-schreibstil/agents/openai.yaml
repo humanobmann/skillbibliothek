@@ -1,9 +1,8 @@
 interface:
-  display_name: Peter Schullers Schreibstil
-  short_description: Texte klar und persönlich endredigieren
-  default_prompt: Nutze $peter-schuller-schreibstil, um diesen Text in meinem bestätigten
-    Stil zu verfassen.
+  display_name: "Peter Schullers Schreibstil"
+  short_description: "Texte klar und persönlich endredigieren"
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
+  default_prompt: "Nutze $peter-schuller-schreibstil, um diesen Text in meinem bestätigten Stil zu verfassen."
 policy:
   allow_implicit_invocation: true

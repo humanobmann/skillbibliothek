@@ -54,11 +54,14 @@ ERROR
 RETRY_COUNT
 ```
 
-Dateinamenschema:
+Dateinamen aus `scripts/parliament_api.py fetch`:
 
 ```text
-raw/<source>/<gp>/<query_id>__<run_id>__sha256_<prefix>.json
+<out-dir>/<query_id>__<Kennung aus URL und Body>.raw
+<out-dir>/<query_id>__<Kennung aus URL und Body>.manifest.json
 ```
+
+Andere Perioden oder Filter bekommen dadurch eigene Dateien. Ein abgebrochener Lauf kann mit denselben Befehlen fortgesetzt werden: Vollständige Downloads werden übersprungen, beschädigte gemeldet. `--refresh` fragt neu ab; hat sich die Antwort geändert, entsteht eine zusätzliche Datei mit dem Anfang ihrer Prüfsumme.
 
 ## Phase D: Coverage
 

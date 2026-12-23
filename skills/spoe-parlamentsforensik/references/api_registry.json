@@ -1,8 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "verified_doc_date": "2026-08-24",
   "base_url": "https://www.parlament.gv.at",
-  "runtime_verified": false,
+  "runtime_verified": true,
+  "runtime_verified_at": "2026-12-22",
+  "runtime_verified_scope": "GP XXVIII, Jahr 2026; alle Vorlagen einzeln abgefragt, count gegen rows verglichen. Gilt nur für diesen Tag und Umfang.",
   "detail_json_rule": {
     "input": "relative_url",
     "canonical": "https://www.parlament.gv.at<relative_url>?json=TRUE"
@@ -11,7 +13,7 @@
   "datasets": [
     {
       "id": "OD01_MOTIONS_NR",
-      "name": "Antraege Nationalrat",
+      "name": "Anträge Nationalrat",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -26,14 +28,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/antraege/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
       "notes": "Primärscan ohne DOKTYP; beobachtete DOKTYP danach als Kontrollpartition verwenden."
     },
     {
       "id": "OD01_MOTIONS_BR",
-      "name": "Antraege Bundesrat",
+      "name": "Anträge Bundesrat",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -44,13 +46,14 @@
           "<GP>"
         ],
         "VHG": [
-          "ANTR"
+          "ANTR-BR"
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/antraege/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "DOC_DRIFT",
       "required_for_masterprompt": true,
-      "available": "ab XX. GP"
+      "available": "ab XX. GP",
+      "notes": "Doku nennt VHG=ANTR; live liefert das für den Bundesrat 0 Zeilen (GP XXVII und XXVIII). ANTR-BR liefert den Bestand (105 Zeilen in GP XXVIII am 2026-12-22; DOKTYP A-BR, A(E)-BR, AA-BR, UEA-BR)."
     },
     {
       "id": "OD02_COMMITTEE_REPORTS_NR",
@@ -69,7 +72,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/ausschussberichte/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP"
     },
@@ -90,13 +93,13 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/ausschussberichte/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP"
     },
     {
       "id": "OD03_DECISIONS_NR",
-      "name": "Beschluesse Nationalrat",
+      "name": "Beschlüsse Nationalrat",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -111,14 +114,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/beschluesse/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XXII. GP",
       "notes": "DOKTYP dokumentiert: BNR, BS, BSE, BSESM; BR zusätzlich BS-BR. XX/XXI historisch aus Verfahrensgeschichte, Protokollen, BGBl/RIS rekonstruieren."
     },
     {
       "id": "OD03_DECISIONS_BR",
-      "name": "Beschluesse Bundesrat",
+      "name": "Beschlüsse Bundesrat",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -133,13 +136,13 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/beschluesse/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XXII. GP"
     },
     {
       "id": "OD04_BR_BILLS",
-      "name": "Gesetzesantraege Bundesrat",
+      "name": "Gesetzesanträge Bundesrat",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -154,14 +157,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/gesetzesantraege-des-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
-      "notes": "Offizielle Dokumentation verlangt kontraintuitiv NRBR=NR. Ab XXV zusätzlich GABR13 getrennt; XX-XXIV unter GABR zusammengefasst."
+      "notes": "Offizielle Dokumentation verlangt kontraintuitiv NRBR=NR. Ab XXV zusätzlich GABR13 getrennt; XX-XXIV unter GABR zusammengefasst. Live bestätigt: NRBR=NR liefert Treffer (GP XXVII), NRBR=BR liefert 0."
     },
     {
       "id": "OD04_BR_BILLS_ONE_THIRD",
-      "name": "Gesetzesantraege eines Drittels des Bundesrats",
+      "name": "Gesetzesanträge eines Drittels des Bundesrats",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -176,7 +179,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/gesetzesantraege-des-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XXV. GP"
     },
@@ -197,7 +200,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/regierungsvorlagen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP"
     },
@@ -218,14 +221,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/beteiligungen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "aktuell",
       "notes": "DOKTYP u.a. EBR, GABR, A, GABR13, RV, VOLKBG. Ministerialentwürfe und Stellungnahmen sind nicht Teil dieses Open-Data-Datensatzes."
     },
     {
       "id": "OD07_CITIZEN_INITIATIVES",
-      "name": "Buergerinitiativen",
+      "name": "Bürgerinitiativen",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -240,7 +243,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/buergerinitiativen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XX. GP"
     },
@@ -261,7 +264,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/petitionen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XX. GP"
     },
@@ -284,7 +287,8 @@
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/petitionen/index.html",
       "status": "VERIFIED_DOC",
       "required_for_masterprompt": false,
-      "available": "ab XX. GP"
+      "available": "ab XX. GP",
+      "notes": "Live 0 Zeilen in GP XXVII und XXVIII, auch mit PET-BR. Nicht als Beleg werten, dass es keine Petitionen gab."
     },
     {
       "id": "OD09_STENO_NR",
@@ -300,7 +304,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/stenographische-protkolle/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "HTML ab XX. GP",
       "notes": "DATUM im Format yyyy-mm-dd. Einzelreden HTML erst ab XXVI über Plenarsitzungen."
@@ -319,7 +323,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/stenographische-protkolle/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "HTML ab XX. GP",
       "notes": "Bundesrat zusätzlich mit unabhängigen Datumsfenstern kontrollieren."
@@ -338,10 +342,10 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/plenarsitzungen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
-      "notes": "Mehrere GP in einem Call laut Dokumentation nicht möglich. Offizielles Beispiel zeigt listeId=undefined; dokumentierter Endpoint nennt 11070. Live prüfen."
+      "notes": "Mehrere GP in einem Call laut Dokumentation nicht möglich. Das offizielle Beispiel zeigt listeId=undefined; 11070 liefert live denselben Bestand (118 Zeilen in GP XXVIII am 2026-12-22)."
     },
     {
       "id": "OD10_PLENARY_BR",
@@ -353,14 +357,14 @@
           "BR"
         ],
         "GP": [
-          "<DATE_RANGE>"
+          "<GP>"
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/plenarsitzungen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "DOC_DRIFT",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
-      "notes": "Bei BR bezeichnet GP laut Dokumentation den Zeitraum; live Datumsformat aus Filterexport übernehmen."
+      "notes": "Doku beschreibt GP beim Bundesrat als Zeitraum; live führt ein Zeitraum zu HTTP 200 mit errorMsg. Mit dem GP-Code kommen die Sitzungen (30 Zeilen in GP XXVIII am 2026-12-22, auch künftige)."
     },
     {
       "id": "OD11_PARLIAMENTARIANS",
@@ -374,7 +378,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/parlamentarierinnen/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "seit 1918"
     },
@@ -395,7 +399,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/aktuelle-abgeordnete-nr-",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "aktuell",
       "notes": "Geschlechtsdimensionen müssen laut Dokumentation gesetzt werden, wenn vollständige Liste über diesen Filter erzeugt wird."
@@ -417,7 +421,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/aktuelle-mitglieder-br-/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "aktuell"
     },
@@ -432,7 +436,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/parlamentskorrespondenz/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab 1997",
       "notes": "Dimensionen STW, SACHB, THEMEN, JAHR. Jahrweise partitionieren."
@@ -449,14 +453,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/termine/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "unterschiedlich nach Terminart",
       "notes": "Dimensionen GREMIUM, TERMINART, ORT, THEMEN, DATERANGE, FORMAT."
     },
     {
       "id": "OD16_COMMITTEES_NR",
-      "name": "Ausschuesse Nationalrat",
+      "name": "Ausschüsse Nationalrat",
       "method": "POST",
       "endpoint": "/Filter/api/json/post?jsMode=EVAL&FBEZ=WFP_009&listeId=undefined&showAll=true",
       "body_template": {
@@ -471,14 +475,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-ausschuesse/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
       "notes": "PERM optional. UA=J schließt Unterausschüsse ein."
     },
     {
       "id": "OD16_COMMITTEES_BR_ACTIVE",
-      "name": "Ausschuesse Bundesrat aktiv",
+      "name": "Ausschüsse Bundesrat aktiv",
       "method": "POST",
       "endpoint": "/Filter/api/json/post?jsMode=EVAL&FBEZ=WFP_009&listeId=undefined&showAll=true",
       "body_template": {
@@ -490,13 +494,13 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-ausschuesse/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "aktuell/historisch"
     },
     {
       "id": "OD16_COMMITTEES_BR_CLOSED",
-      "name": "Ausschuesse Bundesrat aufgeloest",
+      "name": "Ausschüsse Bundesrat aufgelöst",
       "method": "POST",
       "endpoint": "/Filter/api/json/post?jsMode=EVAL&FBEZ=WFP_009&listeId=undefined&showAll=true",
       "body_template": {
@@ -508,7 +512,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-ausschuesse/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "historisch"
     },
@@ -525,7 +529,8 @@
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-ausschussmitgliedschaften",
       "status": "VERIFIED_DOC",
       "required_for_masterprompt": true,
-      "available": "ab XX. GP"
+      "available": "ab XX. GP",
+      "notes": "Abfrage antwortet, wurde aber nur mit einer frei gewählten PAD ohne Treffer geprüft. Vor Nutzung mit echter PAD aus OD12 gegenprüfen."
     },
     {
       "id": "OD18_WRITTEN_QUESTIONS_NR_MIN",
@@ -547,14 +552,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-schriftliche-anfragen-nr/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
       "notes": "Antwortverknüpfung aus Detailseiten/Verfahrensstufen extrahieren. Titel/Kurzbeschreibung/Dokumente/Volltexte sind von freier Weiterverwendung ausgenommen."
     },
     {
       "id": "OD18_WRITTEN_QUESTIONS_NR_PRES",
-      "name": "Schriftliche Anfragen NR an Praesidium",
+      "name": "Schriftliche Anfragen NR an Präsidium",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -572,7 +577,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-schriftliche-anfragen-nr/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP"
     },
@@ -596,14 +601,14 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-schriftliche-anfragen-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP",
-      "notes": "Die offizielle Beispielabfrage zeigt einmal JMIN ohne -BR, während Dimensionsbeschreibung und Ergebnis JMIN-BR zeigen. JMIN-BR kanonisch, live gegenprüfen."
+      "notes": "Die offizielle Beispielabfrage zeigt einmal JMIN ohne -BR; JMIN-BR ist live bestätigt (99 Zeilen in GP XXVIII am 2026-12-22)."
     },
     {
       "id": "OD19_WRITTEN_QUESTIONS_BR_PRES",
-      "name": "Schriftliche Anfragen BR an Praesidium",
+      "name": "Schriftliche Anfragen BR an Präsidium",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -621,7 +626,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-schriftliche-anfragen-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": true,
       "available": "ab XX. GP"
     },
@@ -645,7 +650,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/stellungnahmen-eu-hauptausschuss/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XIX./Verfahrensdaten laut Doku"
     },
@@ -669,13 +674,13 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/mitteilungen-eu-unterausschuss/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XXIV. GP"
     },
     {
       "id": "OD22_EU_UA_HA_STATEMENTS",
-      "name": "Stellungnahmen des Staendigen UA des Hauptausschusses EU",
+      "name": "Stellungnahmen des Ständigen UA des Hauptausschusses EU",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -693,13 +698,13 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/stellungnahmen-ua-hautausschuss/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XXI./Verfahrensdaten ab XXIV laut Doku"
     },
     {
       "id": "OD23_EU_BR_REASONED",
-      "name": "Begruendete Stellungnahmen des EU-Ausschusses BR",
+      "name": "Begründete Stellungnahmen des EU-Ausschusses BR",
       "method": "POST",
       "endpoint": "/Filter/api/filter/data/101?js=eval&showAll=true",
       "body_template": {
@@ -717,7 +722,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/begruendete-stellungnahmen-eu-ausschuss-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XXIV. GP"
     },
@@ -741,7 +746,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/datensatz-mitteilungen-eu-ausschuss-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XXIV. GP"
     },
@@ -765,7 +770,7 @@
         ]
       },
       "docs_url": "https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/stellungnahmen-eu-ausschuss-br/index.html",
-      "status": "VERIFIED_DOC",
+      "status": "RUNTIME_VERIFIED",
       "required_for_masterprompt": false,
       "available": "ab XXIV. GP"
     }

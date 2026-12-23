@@ -20,7 +20,7 @@ def test_tiktok_separates_ranking_search_and_monetization():
     records = {record["source_id"]: record for record in evidence["records"]}
 
     assert "Creator-Rewards-Metriken sind MONETIZATION" in skill
-    assert "nicht als bestaetigte For-You-Ranking-Signale" in skill
+    assert "nicht als bestätigte For-You-Ranking-Signale" in skill
     assert records["TIKTOK_FYF_RANKING_2026"]["mechanism"] == "RANKING"
     assert records["TIKTOK_SEARCH_2026"]["mechanism"] == "SEARCH"
     assert records["TIKTOK_CREATOR_REWARDS_2024"]["mechanism"] == "MONETIZATION"

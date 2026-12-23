@@ -1,7 +1,7 @@
 interface:
   display_name: Impeccable
-  short_description: Distinctive production-grade UI design and critique
-  icon_small: assets/icon.svg
-  icon_large: assets/icon.svg
+  short_description: "UI-Design auf Profiniveau"
+  icon_small: ./assets/icon.svg
+  icon_large: ./assets/icon.svg
 policy:
   allow_implicit_invocation: true

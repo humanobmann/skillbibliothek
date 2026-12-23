@@ -184,7 +184,7 @@ def read_claude_mcp_servers(source_root: Path) -> tuple[tuple[str, dict[str, obj
         source_file = source_root / relative_path
         if not path_exists_with_exact_case(source_file):
             continue
-        mcp_config = json_object(json.loads(source_file.read_text()))
+        mcp_config = json_object(json.loads(source_file.read_text(encoding="utf-8-sig")))
         for server_name, server_config in json_object(mcp_config.get("mcpServers")).items():
             servers.append((server_name, json_object(server_config)))
     return tuple(servers)

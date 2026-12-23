@@ -198,7 +198,20 @@ Use separate passes:
 
 Read difficult passages aloud or simulate spoken cadence. If a sentence is hard to say naturally, simplify it.
 
-## 20. Algorithmic fit\n\nBei maximaler Optimierung zusaetzlich pruefen:\n\n- Originalitaet: eigener Inhalt oder substantialer neuer Analyse-, Informations- oder Storywert.\n- Relevanz: Kernthema und Zielgruppe sind semantisch klar.\n- Betrachtungsdauer: Struktur bietet einen echten Grund, auf dem Beitrag zu verweilen.\n- Share-Wert: Inhalt ist konkret genug, dass Teilen aus Nutzwert entstehen kann, nicht aus Aufforderungsdruck.\n- Negative Signale: kein irrefuehrender Hook, keine ueberladene Einleitung, keine spamartige Wiederholung.\n- Empfehlungsfaehigkeit: keine bekannte Richtlinien- oder Originalitaetsproblematik.\n\nDiese Dimensionen sind keine Garantie fuer Distribution und erhalten keine erfundenen Signalgewichte.\n\n## 21. Publication and learning
+## 20. Algorithmic fit
+
+Bei maximaler Optimierung zusätzlich prüfen:
+
+- Originalität: eigener Inhalt oder substantialer neuer Analyse-, Informations- oder Storywert.
+- Relevanz: Kernthema und Zielgruppe sind semantisch klar.
+- Betrachtungsdauer: Struktur bietet einen echten Grund, auf dem Beitrag zu verweilen.
+- Share-Wert: Inhalt ist konkret genug, dass Teilen aus Nutzwert entstehen kann, nicht aus Aufforderungsdruck.
+- Negative Signale: kein irreführender Hook, keine überladene Einleitung, keine spamartige Wiederholung.
+- Empfehlungsfähigkeit: keine bekannte Richtlinien- oder Originalitätsproblematik.
+
+Diese Dimensionen sind keine Garantie für Distribution und erhalten keine erfundenen Signalgewichte.
+
+## 21. Publication and learning
 
 When the task includes publication strategy, judge success by the post's actual goal rather than likes alone. Possible metrics include meaningful comments, shares, clicks, profile visits, follows, participation, or the intended downstream action.
 
