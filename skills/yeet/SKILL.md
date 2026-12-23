@@ -31,7 +31,7 @@ Template candidates, in order:
 
 Use paths as emitted from the repository root, such as `.github/pull_request_template.md`, not `./.github/pull_request_template.md`.
 
-If exactly one template is found, read it before composing the final PR body and pass it to `gh pr create` with `--template "$template"`.
+If exactly one template is found, read it and compose the PR body from its headings. Pass the finished body with `--body-file`. Do not use `--template`: together with `--fill`, `gh pr create` skips the template, and together with `--body-file` it is refused.
 
 If multiple template files are found, stop before PR creation and ask which template to use. If no template exists, use the fallback body shape in this skill.
 
@@ -39,19 +39,28 @@ If multiple template files are found, stop before PR creation and ask which temp
 
 - If on main/master/default, create a branch: `git checkout -b "{description}"`
 - Otherwise stay on the current branch.
-- Confirm status, then stage everything: `git status -sb` then `git add -A`.
+- Read `git status -sb` and `git diff`. Stage only the files that belong to the described change: `git add -- <path>...`. Use `git add -A` only when every listed change belongs to it.
+- Name changes that you leave out. Never stage `.env` files, keys, credentials or large build output; stop and ask when a listed file looks like one.
+- Check the staged result before committing: `git diff --cached --stat`.
 - Commit tersely with the description: `git commit -m "{description}"`
 - Run checks if not already. If checks fail due to missing deps/tools, install dependencies and rerun once.
 - Push with tracking: `git push -u origin $(git branch --show-current)`
-- If git push fails due to workflow auth errors, pull from master and retry the push.
+- If the push is refused because the token lacks the `workflow` scope, ask the user to run `gh auth refresh -s workflow`, then retry. Pulling another branch does not fix this.
+- If the push is rejected as non-fast-forward, run `git fetch` and look at the remote commits before you integrate them. Never force-push without an explicit request.
 - Discover and read the repository PR template, if any.
 - Check whether the current branch already has a PR: `gh pr view "$(git branch --show-current)" --json number,isDraft,url`
 - If a PR already exists, update that PR in place. Do not create another PR, and do not change whether the existing PR is draft or ready for review.
-- If no PR exists, open a new draft PR:
-  - With one template: `GH_PROMPT_DISABLED=1 GIT_TERMINAL_PROMPT=0 gh pr create --draft --fill --template "$template" --head "$(git branch --show-current)"`
-  - Without a template: `GH_PROMPT_DISABLED=1 GIT_TERMINAL_PROMPT=0 gh pr create --draft --fill --head "$(git branch --show-current)"`
-- Edit the PR title and body so they reflect the actual net change in the diff.
-- Write the PR description to a temp file with real newlines and pass it via `--body-file` or `gh pr edit --body-file` to avoid `\n`-escaped markdown.
+- Write the PR description, based on the template if there is one, to a temp file with real newlines. Title and body reflect the actual net change in the diff.
+- If no PR exists, open a new draft PR: `GH_PROMPT_DISABLED=1 GIT_TERMINAL_PROMPT=0 gh pr create --draft --title "{title}" --body-file "$body_file" --head "$(git branch --show-current)"`
+- For an existing PR, use `gh pr edit --title "{title}" --body-file "$body_file"`.
+
+## Resuming after an interruption
+
+Read the state before you repeat a step, because each step may already have worked:
+
+- Commit: `git log -1 --stat` and `git status -sb`. Do not commit the same change twice.
+- Push: `git fetch`, then `git status -sb`. No `ahead` count means the push arrived.
+- Pull request: `gh pr view "$(git branch --show-current)" --json number,state,url`. Create one only when this reports that none exists.
 
 ## Determining the PR
 

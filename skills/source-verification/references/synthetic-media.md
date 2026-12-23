@@ -6,16 +6,22 @@ The verification stack now has two layers, **provenance** (was this content cryp
 
 ### Layer 1, Content Credentials (C2PA) provenance check
 
-The Coalition for Content Provenance and Authenticity (C2PA) standard ships cryptographic manifests inside image, audio, and video files describing their origin and edit history. Specification 2.2 was released in April–May 2025; the C2PA Conformance Program and Trust List launched mid-2025 and the legacy ingredient trust list was frozen January 1, 2026.
+The Coalition for Content Provenance and Authenticity (C2PA) standard ships cryptographic manifests inside image, audio, and video files describing their origin and edit history. The current specification is 2.5 (October 2026, adds post-quantum signatures and AI model files), after 2.4 (April 2026), 2.3 (December 2025) and 2.2 (May 2025); see `spec.c2pa.org`. The C2PA Conformance Program and official Trust List launched mid-2025, and the older Interim Trust List was frozen on January 1, 2026. Checked December 22, 2026.
 
-**Production adoption (verified May 2026):**
+**Production adoption (list from May 2026, OpenAI entry checked December 22, 2026; recheck a vendor before relying on it):**
 
-- **Image generators.** OpenAI DALL-E 3 (since 2023) and Sora 2 video write Credentials by default; Sora 2 also includes a visible moving watermark. Adobe Photoshop, Lightroom, and Firefly write Credentials across Creative Cloud. Microsoft Bing Image Creator, Designer, Copilot, and Azure OpenAI write Credentials. Google Gemini and Nano Banana Pro images carry C2PA plus SynthID.
+- **Image generators.** OpenAI images from ChatGPT and the API carry Credentials plus a SynthID watermark, generated audio carries SynthID only (`openai.com/verify` checks images, audio and PDFs for OpenAI signals). Sora is discontinued (app April 26, 2026; API September 24, 2026), but its older videos with Credentials and a visible moving watermark still circulate. Adobe Photoshop, Lightroom, and Firefly write Credentials across Creative Cloud. Microsoft Bing Image Creator, Designer, Copilot, and Azure OpenAI write Credentials. Google Gemini and Nano Banana Pro images carry C2PA plus SynthID.
 - **Cameras (capture-side signing).** Leica M11-P (October 2023, first to ship), SL3-S; Sony Alpha 1 II, Alpha 9 III, PXW-Z300; Canon EOS R1 and R5 Mark II via firmware (July 2025); Google Pixel 10 (in-camera, integrated with Google Photos).
 - **Cameras with known issues.** Nikon Z6 III's C2PA service was suspended in 2025 after a signing-key vulnerability and revoked certificates; not restored as of early 2026. Treat Nikon Z6 III credential claims with caution.
 - **Newsrooms.** BBC, NYT, AP, and Reuters are CAI/C2PA members; production-pipeline integration is uneven across the industry.
 
-**Verification tool:** drop any file at **`contentcredentials.org/verify`** to read its manifest, capture device, edit history, and any AI-tool involvement. Adobe's Content Authenticity Inspector and the Digimarc C2PA browser extension provide the same in plugin form.
+**Verification tools.** They do not use the same trust list, so one file can show a named signer in one tool and "Unrecognized" in another:
+
+- **Adobe Inspect** (`inspect.cr`) checks signers against the official C2PA Trust List. Use it for the current trust result.
+- **Verify** (`contentcredentials.org/verify`, `verify.contentauthenticity.org`) reads manifest, capture device, edit history and AI-tool involvement, but as of December 2026 still uses the frozen Interim Trust List. Do not take its signer verdict as current.
+- **`c2patool`** (open source) runs locally. Prefer it for confidential files, because the web tools need an upload. It loads no trust list by default, so an intact signature alone does not mean a trusted signer.
+
+Report three results separately: a manifest is present, the file is unchanged since signing, the signer is trusted. Use the original file, not a re-shared copy.
 
 **Hard binding vs soft binding.** Hard binding embeds a SHA-256 hash of the content in the signed manifest, any pixel change invalidates it (strong integrity, brittle to re-encoding). Soft binding stores a perceptual fingerprint or invisible watermark in a manifest repository, survives screenshots and transcoding but offers weaker integrity guarantees. Soft binding lets you *recover* a manifest after metadata stripping.
 
@@ -46,7 +52,7 @@ The Coalition for Content Provenance and Authenticity (C2PA) standard ships cryp
 
 ### Layer 3, Detection by eye and ear (2026 calibration)
 
-Older artifact tells, extra fingers, weird ears, asymmetric pupils, are largely gone in current diffusion and Sora-2-class video output. What still leaks in May 2026:
+Older artifact tells, extra fingers, weird ears, asymmetric pupils, are largely gone in current diffusion and video output. What still leaks in May 2026:
 
 - **Boundary regions.** Hairlines, ear edges, tooth boundaries, glasses-to-skin transitions, sub-pixel inconsistency on careful inspection.
 - **Lighting and shadow physics.** Highlights that don't match scene light direction; cast shadows missing or contradictory.
@@ -59,7 +65,7 @@ Detection-by-eye is **unreliable on its own**. Use it for triage and to decide w
 
 ### The verification workflow for suspect media
 
-1. **Check Content Credentials first.** Drop the file at `contentcredentials.org/verify`. A valid manifest from a known signer is a strong positive provenance signal. Absence proves nothing.
+1. **Check Content Credentials first.** Read the original file with Adobe Inspect or `c2patool` (see above). A valid manifest from a trusted signer is a strong positive provenance signal. Absence proves nothing.
 2. **Reverse image search.** Google Lens, TinEye, Yandex (still strongest for faces). Find earliest known appearance.
 3. **Run two automated detectors.** Hive + Reality Defender for image; AI or Not for fast triage. Disagreement between detectors means escalate.
 4. **Frame-by-frame and audio analysis.** For video, check boundary artifacts and lip sync. For audio, examine spectrogram, breath patterns, and room-tone uniformity.

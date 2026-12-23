@@ -1,103 +1,29 @@
 {
-  "schema_version": "1.0",
-  "required": [
-    "mode",
-    "message",
-    "medium",
-    "content_lock",
-    "references",
-    "output",
-    "state"
-  ],
+  "schema_version": "2.0",
+  "purpose": "Optional interchange for guided design brief, not a permission or real tool execution proof",
+  "required": ["action_mode", "message", "medium", "content_lock", "references", "output", "state"],
   "fields": {
-    "mode": [
-      "EXPLORE",
-      "PLAN",
-      "CREATE",
-      "EDIT",
-      "REFINE",
-      "AUDIT",
-      "REBUILD",
-      "SYSTEM",
-      "SERIES",
-      "EDITORIAL",
-      "SOCIAL",
-      "PRINT",
-      "MOTION",
-      "INFO"
-    ],
-    "questioning": [
-      "EXPRESS",
-      "GEFUEHRT",
-      "EXPERTE"
-    ],
-    "state": [
-      "collecting",
-      "ready",
-      "produced",
-      "reviewed",
-      "blocked"
-    ],
-    "reference_roles": [
-      "IDENTITY",
-      "STYLE",
-      "LAYOUT",
-      "CONTENT",
-      "ENVIRONMENT",
-      "OBJECT",
-      "LIGHTING"
-    ],
-    "content_lock": [
-      "LOCKED",
-      "CONTROLLED",
-      "FLEXIBLE"
-    ],
-    "provenance": [
-      "USER",
-      "SOURCE",
-      "ASSUMED",
-      "AUTO",
-      "NEEDS_CONFIRMATION"
-    ]
+    "action_modes": ["EXPLORE", "PLAN", "CREATE", "EDIT", "REFINE", "AUDIT", "REBUILD", "SYSTEM", "SERIES"],
+    "domains": ["EDITORIAL", "SOCIAL", "PRINT", "MOTION", "INFO"],
+    "questioning": ["EXPRESS", "GEFUEHRT", "EXPERTE"],
+    "project_scope": ["personal", "ngo", "party", "parliamentary", "neutral", "unknown"],
+    "states": ["collecting", "ready", "produced", "reviewed", "blocked"],
+    "reference_roles": ["IDENTITY", "STYLE", "LAYOUT", "CONTENT", "ENVIRONMENT", "OBJECT", "LIGHTING"],
+    "locks": ["LOCKED", "CONTROLLED", "FLEXIBLE"],
+    "provenance": ["USER", "SOURCE", "ASSUMED", "AUTO", "NEEDS_CONFIRMATION"]
   },
   "example": {
-    "mode": [
-      "CREATE",
-      "SOCIAL"
-    ],
+    "action_mode": "CREATE",
+    "domains": ["SOCIAL"],
     "questioning": "GEFUEHRT",
-    "message": "Eine konkrete Aussage",
-    "medium": {
-      "platform": "Facebook",
-      "ratio": "4:5",
-      "dimensions_px": [
-        1080,
-        1350
-      ]
-    },
-    "content_lock": {
-      "LOCKED": [
-        "Originalheadline"
-      ],
-      "CONTROLLED": [
-        "Zeilenumbrueche"
-      ],
-      "FLEXIBLE": [
-        "Hintergrund"
-      ]
-    },
-    "references": [],
-    "direction": {
-      "primary_style": "editorial",
-      "visual_anchor": "starke Typografie"
-    },
-    "output": [
-      "PNG"
-    ],
+    "project_scope": "personal",
+    "message": "Eine sachliche gesellschaftliche Aussage",
+    "medium": {"platform": "Facebook", "ratio": "4:5", "dimensions_px": [1080, 1350]},
+    "content_lock": {"LOCKED": ["Originalheadline"], "CONTROLLED": ["Zeilenumbruch"], "FLEXIBLE": ["Hintergrund"]},
+    "references": [{"asset_ref": "user_upload_1", "role": "STYLE", "must_preserve": ["visueller Charakter"]}],
+    "direction": {"primary_style": "editorial", "visual_anchor": "starke Typografie"},
+    "output": {"kind": "image_only", "format": "PNG", "requires_editable_layers": false},
     "state": "ready",
-    "provenance": {
-      "message": "USER",
-      "direction": "AUTO"
-    }
+    "provenance": {"message": "USER", "direction": "AUTO"}
   }
 }

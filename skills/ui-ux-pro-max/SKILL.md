@@ -39,6 +39,8 @@ python3 scripts/search.py "analytics operations dashboard dense" --design-system
 python3 scripts/search.py "creative portfolio editorial bold" --design-system -p "Studio" --variance 8 --motion 6 --json
 ```
 
+The catalog is in English. Translate German or other keywords first. `"matched": false` means that nothing fitted and the result is only the first default; never present it as a recommendation. `contrast` lists the WCAG ratios of the palette; check them again after changing a color.
+
 Synthesize the result rather than copying it mechanically. Check that the selected profile fits the actual product and audience.
 
 ### Design dials

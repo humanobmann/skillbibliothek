@@ -47,6 +47,14 @@ archives, reputable reporting, public institutional data, direct on-the-record q
 third-party observations. Record a negative result as a result; do not widen collection merely because
 the first route is inconclusive.
 
+If the host can run Python, store the intake as JSON ([references/case-record.md](references/case-record.md)) and run
+`python scripts/case_gate.py <file>`. It returns `PROCEED`, `HOLD FOR REVIEW` or `STOP` for collection and
+`PROCEED`, `HOLD FOR REVIEW` or `DO NOT PUBLISH` for publication. It checks completeness, roles and authority, not truth.
+Without Python, apply the same table by hand and say that the script did not run.
+
+To resume a case, read the record again before searching. A changed `scope_version` invalidates earlier approvals and
+finished steps, so approval comes first and only the open steps are repeated.
+
 ## International baseline; local law still controls
 
 Apply the working principles in [references/international-standards.md](references/international-standards.md):
@@ -96,6 +104,8 @@ When these installed upstream skills are relevant, this local policy narrows the
   no retrieval, enumeration, probing, direct scan, credential use or circumvention. For third-party
   security research, written authority is required; for journalism, report a minimal verified observation
   through a responsible disclosure/CERT route and pause.
+- `google-like-a-spy` (section on exposed files) and `secrets-in-git-history`: searching for exposed credentials runs only
+  against own assets or targets named in a written order. No live verification of keys, only redacted findings.
 - `investigate-without-getting-made`: source and reporter safety may justify compartmentalised, lawful
   non-interactive browsing. It never authorises a deceptive persona, false-pretext entry, a burner account,
   a residential proxy, Tor or other tooling to defeat platform safeguards or observe a person covertly.
@@ -110,3 +120,9 @@ recommendation of `PROCEED`, `HOLD FOR REVIEW`, or `DO NOT PUBLISH`.
 
 Read [references/high-risk-routing.md](references/high-risk-routing.md) when selecting a specialist
 workflow or handling political, corporate, cross-border or security-related reporting.
+
+## Check independence before grading a claim
+
+For each material fact in the approved evidence, trace the public documents back to the earliest identifiable observation. Keep a minimal reference to that observation and mark later quotations, mirrors, translations and syndicated stories as derivatives. Two articles repeating the same release have a single origin. An independent editorial opinion on that release does not provide independent corroboration of its figures.
+
+Compare the method, period and scope before crediting another observation. Record which part it actually supports. If a source is corrected or withdrawn, revisit all dependent claims and any recommendation that relied on them. If a material adverse claim loses its only support, leave it out and mark the affected brief HOLD FOR REVIEW unless a stricter stop applies. Preserve source protection and retention limits throughout. Never expand collection or contact anyone to fill a gap without the required separate authority.

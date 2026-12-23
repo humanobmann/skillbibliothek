@@ -1,6 +1,6 @@
 interface:
   display_name: "Design Workflow Router"
-  short_description: "Designwerkzeug richtig wählen"
+  short_description: "Designwerkzeug wählen"
   default_prompt: "Route diese visuelle Aufgabe zum passenden Produktionsworkflow und nenne den primären Bearbeitungsweg."
 policy:
   products: [CHAT, CODEX]

@@ -19,16 +19,16 @@ Aktueller verifizierter Zustand:
 
 | Bundle | Rolle | Skills | Version |
 |---|---|---:|---:|
-| Research & Verification | Recherche, Faktenprüfung, Quellen-, Daten- und Rechtsrouting | 10 | 1.0.2 |
-| OSINT & Investigations | OSINT, Forensik, Firmen-, Personen-, Domain- und Medienrecherche | 28 | 1.0.0 |
-| Social Content | Plattformcontent, Algorithmen, Humanisierung, Schreibprofile, Content-System | 12 | 1.0.2 |
-| Design & Visual | Geführtes Designbriefing, Canva Mastervorlagen, Design Director, Bildserien, Affinity und visuelle QA | 9 | 2.2.0 |
-| Software Development | Entwicklung, GitHub, CI, Browsertests, UI Engineering, technische Spezifikationen | 23 | 1.0.1 |
-| Security & Platform | Security, SRE, MLOps, FinOps, Cloud- und Agent-Governance | 11 | 1.0.0 |
-| Politik Österreich | Politikanalyse, Parlament, Framing, Briefings, Laimer-Projekt und Wochendossier | 7 | 1.0.2 |
-| Publishing & Writing | Dokumententwicklung, Sachbuch, SEO und PDF-Publishing | 5 | 1.0.0 |
-| Automation & Workflows | Automationen, Arbeitssteuerung, Workspace-Organisation, Plugin-Kontrolle, Handoffs, SOPs | 15 | 1.0.3 |
-| Danke für nichts | Projektplugin für das Buchprojekt | 4 | 1.0.0 |
+| Research & Verification | Recherche, Faktenprüfung, Quellen-, Daten- und Rechtsrouting | 10 | 1.0.3 |
+| OSINT & Investigations | OSINT, Forensik, Firmen-, Personen-, Domain- und Medienrecherche | 28 | 1.0.1 |
+| Social Content | Plattformcontent, Algorithmen, Humanisierung, Schreibprofile, Content-System | 12 | 1.0.3 |
+| Design & Visual | Geführtes Designbriefing, Canva Mastervorlagen, Design Director, Bildserien, Affinity und visuelle QA | 9 | 2.3.0 |
+| Software Development | Entwicklung, GitHub, CI, Browsertests, UI Engineering, technische Spezifikationen | 23 | 1.0.2 |
+| Security & Platform | Security, SRE, MLOps, FinOps, Cloud- und Agent-Governance | 11 | 1.0.1 |
+| Politik Österreich | Politikanalyse, Parlament, Framing, Briefings, Laimer-Projekt und Wochendossier | 7 | 1.0.3 |
+| Publishing & Writing | Dokumententwicklung, Sachbuch, SEO und PDF-Publishing | 5 | 1.0.1 |
+| Automation & Workflows | Automationen, Arbeitssteuerung, Workspace-Organisation, Plugin-Kontrolle, Handoffs, SOPs | 15 | 1.0.4 |
+| Danke für nichts | Projektplugin für das Buchprojekt | 4 | 1.0.1 |
 | Vereinskommunikation | Vereinsrolle Menschlichkeit Österreich | 1 | 1.0.0 |
 
 Die kanonische Bundle-Definition liegt in `scripts/build_plugin_bundles.py`. Diese Tabelle ist Dokumentation; bei Abweichung gilt der validierte Build als technische Quelle.

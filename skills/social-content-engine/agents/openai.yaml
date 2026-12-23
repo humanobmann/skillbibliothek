@@ -1,6 +1,8 @@
 interface:
   display_name: "Social Content Engine"
   short_description: "Content-System steuern"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
   default_prompt: "Baue aus meinen Zielen, Plattformen und Ressourcen ein wiederverwendbares Social-Content-System."
 policy:
   products: [CHAT, CODEX]

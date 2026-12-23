@@ -1,0 +1,6 @@
+interface:
+  display_name: "LinkedIn-Beitrag verbessern"
+  short_description: "LinkedIn-Beiträge fachlich und lesbar überarbeiten"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: "Nutze $linkedin-content-optimizer, um diesen LinkedIn-Beitrag zu überarbeiten."

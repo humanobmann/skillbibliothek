@@ -97,7 +97,7 @@ def write_test_png(path: Path) -> None:
 
 
 def timestamp() -> str:
-    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    return dt.datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
 
 
 def default_filename(fmt: str, prefix: str = "screenshot") -> str:
@@ -108,15 +108,16 @@ def mac_default_dir() -> Path:
     desktop = Path.home() / "Desktop"
     try:
         proc = subprocess.run(
-            ["defaults", "read", "com.apple.screencapture", "location"],
+            ["/usr/bin/defaults", "read", "com.apple.screencapture", "location"],
             check=False,
             capture_output=True,
             text=True,
+            timeout=10,
         )
         location = proc.stdout.strip()
         if location:
             return Path(location).expanduser()
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         pass
     return desktop
 
@@ -188,9 +189,11 @@ def multi_output_paths(base: Path, suffixes: list[str]) -> list[Path]:
     return paths
 
 
-def run(cmd: list[str]) -> None:
+def run(cmd: list[str], timeout: int | None = 60) -> None:
     try:
-        subprocess.run(cmd, check=True)
+        subprocess.run(cmd, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise SystemExit(f"{cmd[0]} gave no answer within {timeout} seconds") from exc
     except FileNotFoundError as exc:
         raise SystemExit(f"required command not found: {cmd[0]}") from exc
     except subprocess.CalledProcessError as exc:
@@ -204,7 +207,9 @@ def swift_json(script: Path, extra_args: list[str] | None = None) -> dict:
     if extra_args:
         cmd.extend(extra_args)
     try:
-        proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+        proc = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired as exc:
+        raise SystemExit("swift helper gave no answer within 90 seconds") from exc
     except FileNotFoundError as exc:
         raise SystemExit("swift not found; install Xcode command line tools") from exc
     except subprocess.CalledProcessError as exc:
@@ -234,7 +239,7 @@ def ensure_macos_permissions() -> None:
         )
     if macos_screen_capture_granted():
         return
-    subprocess.run(["bash", str(MAC_PERM_HELPER)], check=False)
+    subprocess.run(["/bin/bash", str(MAC_PERM_HELPER)], check=False)
     if not macos_screen_capture_granted():
         raise SystemExit(
             "Screen Recording permission is required; enable it in System Settings and retry"
@@ -242,9 +247,12 @@ def ensure_macos_permissions() -> None:
 
 
 def activate_app(app: str) -> None:
-    safe_app = app.replace('"', '\\"')
+    safe_app = app.replace("\\", "\\\\").replace('"', '\\"')
     script = f'tell application "{safe_app}" to activate'
-    subprocess.run(["osascript", "-e", script], check=False, capture_output=True, text=True)
+    try:
+        subprocess.run(["/usr/bin/osascript", "-e", script], check=False, capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        pass  # Bringing the app to the front is a help, the capture works without it.
 
 
 def macos_window_payload(args: argparse.Namespace, frontmost: bool, include_list: bool) -> dict:
@@ -363,7 +371,7 @@ def capture_macos(
         x, y, w, h = args.region
         cmd.append(f"-R{x},{y},{w},{h}")
     cmd.append(str(output))
-    run(cmd)
+    run(cmd, timeout=None if args.interactive else 60)
 
 
 def capture_linux(args: argparse.Namespace, output: Path) -> None:
@@ -397,10 +405,12 @@ def capture_linux(args: argparse.Namespace, output: Path) -> None:
             run(["gnome-screenshot", "-w", "-f", str(output)])
             return
         if imagemagick and xdotool:
-            win_id = (
-                subprocess.check_output(["xdotool", "getactivewindow"], text=True)
-                .strip()
-            )
+            try:
+                win_id = subprocess.check_output([xdotool, "getactivewindow"], text=True, timeout=10).strip()
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                raise SystemExit("xdotool could not name the active window") from exc
+            if not win_id.isdigit():
+                raise SystemExit("xdotool returned no window id")
             run(["import", "-window", win_id, str(output)])
             return
         raise SystemExit("active-window capture requires scrot, gnome-screenshot, or import+xdotool")

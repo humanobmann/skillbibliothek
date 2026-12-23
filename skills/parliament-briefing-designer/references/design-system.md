@@ -76,7 +76,7 @@ Elements:
 1. Thin red-white-red state rule at top.
 2. Small label: PARLAMENTARISCHES BRIEFING.
 3. Title and subtitle.
-4. Metadata panel with Fuer, Anlass, Stand, Status.
+4. Metadata panel with Für, Anlass, Stand, Status.
 5. Kurzlage card.
 6. Kernbotschaft or politische Hauptlinie.
 7. Zentrale Fakten as 3 to 5 data cards.

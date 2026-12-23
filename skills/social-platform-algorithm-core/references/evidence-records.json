@@ -600,7 +600,7 @@
       "status": "active"
     },
     {
-      "claim": "Hashtags erhoehen automatisch die Reichweite.",
+      "claim": "Hashtags erhöhen automatisch die Reichweite.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_IG_FEED_2026",
@@ -610,13 +610,13 @@
       "status": "rejected"
     },
     {
-      "claim": "Facebook bestraft grundsaetzlich jeden externen Link.",
+      "claim": "Facebook bestraft grundsätzlich jeden externen Link.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_FB_FEED_2026",
       "surface": "feed",
       "observed_at": "2026-09-22",
-      "limitation": "Keine aktuelle offizielle Quelle dokumentiert eine pauschale Link-Strafe; problematisch sind belegt Clickbait, irrefuehrende Zielseiten und Spam-Domains, nicht Links an sich.",
+      "limitation": "Keine aktuelle offizielle Quelle dokumentiert eine pauschale Link-Strafe; problematisch sind belegt Clickbait, irreführende Zielseiten und Spam-Domains, nicht Links an sich.",
       "status": "rejected"
     },
     {
@@ -626,7 +626,7 @@
       "source_id": "META_FB_FEED_2026",
       "surface": "feed",
       "observed_at": "2026-09-22",
-      "limitation": "Die historische 20-Prozent-Textregel war eine Werbeanzeigen-Richtlinie fuer Paid Media, nie ein organischer Rankingfaktor, und ist auch dort nicht mehr aktuell durchgesetzt.",
+      "limitation": "Die historische 20-Prozent-Textregel war eine Werbeanzeigen-Richtlinie für Paid Media, nie ein organischer Rankingfaktor, und ist auch dort nicht mehr aktuell durchgesetzt.",
       "status": "rejected"
     },
     {
@@ -640,23 +640,23 @@
       "status": "rejected"
     },
     {
-      "claim": "4:5 erhaelt automatisch mehr Reichweite als 1:1.",
+      "claim": "4:5 erhält automatisch mehr Reichweite als 1:1.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_FB_FEED_2026",
       "surface": "feed",
       "observed_at": "2026-09-22",
-      "limitation": "4:5 ist ein interner Produktionsstandard wegen mobiler Bildschirmflaeche; kein offizieller Record dokumentiert einen Rankingbonus fuer ein Seitenverhaeltnis.",
+      "limitation": "4:5 ist ein interner Produktionsstandard wegen mobiler Bildschirmfläche; kein offizieller Record dokumentiert einen Rankingbonus für ein Seitenverhältnis.",
       "status": "rejected"
     },
     {
-      "claim": "4:5 erhaelt automatisch mehr Reichweite als 1:1 (Instagram).",
+      "claim": "4:5 erhält automatisch mehr Reichweite als 1:1 (Instagram).",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_IG_FEED_2026",
       "surface": "feed",
       "observed_at": "2026-09-22",
-      "limitation": "Analog zu Facebook: kein offizieller Instagram-Record dokumentiert einen Rankingbonus fuer ein Seitenverhaeltnis.",
+      "limitation": "Analog zu Facebook: kein offizieller Instagram-Record dokumentiert einen Rankingbonus für ein Seitenverhältnis.",
       "status": "rejected"
     },
     {
@@ -670,13 +670,13 @@
       "status": "rejected"
     },
     {
-      "claim": "Bearbeitete Beitraege werden generell bestraft.",
+      "claim": "Bearbeitete Beiträge werden generell bestraft.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RECOMMENDATION_ELIGIBILITY",
       "source_id": "META_FB_ORIGINAL_2026",
       "surface": "feed_reels",
       "observed_at": "2026-09-22",
-      "limitation": "Dokumentiert ist eine Bevorzugung origineller/substanziell transformierter Inhalte gegenueber Duplikaten oder minimalen Edits, nicht eine Strafe fuer Bearbeitung an sich.",
+      "limitation": "Dokumentiert ist eine Bevorzugung origineller/substanziell transformierter Inhalte gegenüber Duplikaten oder minimalen Edits, nicht eine Strafe für Bearbeitung an sich.",
       "status": "rejected"
     },
     {
@@ -700,13 +700,13 @@
       "status": "rejected"
     },
     {
-      "claim": "Die ersten 60 Minuten entscheiden endgueltig ueber die Reichweite eines Posts.",
+      "claim": "Die ersten 60 Minuten entscheiden endgültig über die Reichweite eines Posts.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_FB_FEED_RECS_2026",
       "surface": "feed_recommendations",
       "observed_at": "2026-09-22",
-      "limitation": "Meta beschreibt Ranking als fortlaufend personalisiert und dynamisch neu bewertet, nicht als einmaliges Zeitfenster mit endgueltiger Entscheidung.",
+      "limitation": "Meta beschreibt Ranking als fortlaufend personalisiert und dynamisch neu bewertet, nicht als einmaliges Zeitfenster mit endgültiger Entscheidung.",
       "status": "rejected"
     },
     {
@@ -716,7 +716,7 @@
       "source_id": "META_FB_FEED_RECS_2026",
       "surface": "feed_recommendations",
       "observed_at": "2026-09-22",
-      "limitation": "Kommentarzahl ist ein Signal unter mehreren; negative oder kontroverse Kommentare korrelieren nicht automatisch mit inhaltlicher Qualitaet oder positiver Nutzerzufriedenheit.",
+      "limitation": "Kommentarzahl ist ein Signal unter mehreren; negative oder kontroverse Kommentare korrelieren nicht automatisch mit inhaltlicher Qualität oder positiver Nutzerzufriedenheit.",
       "status": "rejected"
     },
     {
@@ -726,11 +726,11 @@
       "source_id": "META_IG_FEED_2026",
       "surface": "feed",
       "observed_at": "2026-09-22",
-      "limitation": "Kein offizieller Record dokumentiert Gesichtserkennung als Rankingfaktor; UX-Aufmerksamkeit fuer Gesichter ist eine Designheuristik, kein belegter Algorithmusfaktor.",
+      "limitation": "Kein offizieller Record dokumentiert Gesichtserkennung als Rankingfaktor; UX-Aufmerksamkeit für Gesichter ist eine Designheuristik, kein belegter Algorithmusfaktor.",
       "status": "rejected"
     },
     {
-      "claim": "Alt-Text erzeugt automatisch zusaetzliche Reichweite.",
+      "claim": "Alt-Text erzeugt automatisch zusätzliche Reichweite.",
       "evidence_level": "HYPOTHESIS",
       "mechanism": "RANKING",
       "source_id": "META_IG_FEED_2026",

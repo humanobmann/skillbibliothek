@@ -1,6 +1,6 @@
 ---
 name: peter-schuller-schreibstil
-description: Verfasse oder überarbeite deutsche Texte in Peter Schullers persönlicher Stimme: direkt, klar, menschlich, österreichisch geprägt, mit wenig Dialekt, natürlichem Rhythmus und ohne typische KI-Schablonen. Verwende den Skill für persönliche Nachrichten, E-Mails, Behördenkorrespondenz, Beschwerden, technische Supporttexte sowie als sprachliches Overlay gemeinsam mit Vereins- oder politischen Rollenskills. Verwende ihn nicht als Primärskill für Recherche, politische Analyse, Aufgabensteuerung, Dateierstellung, Connectoraktionen oder Kommunikation im Namen anderer Personen.
+description: "Verfasse oder überarbeite deutsche Texte in Peter Schullers persönlicher Stimme: direkt, klar, menschlich, österreichisch geprägt, mit wenig Dialekt, natürlichem Rhythmus und ohne typische KI-Schablonen. Verwende den Skill für persönliche Nachrichten, E-Mails, Behördenkorrespondenz, Beschwerden, technische Supporttexte sowie als sprachliches Overlay gemeinsam mit Vereins- oder politischen Rollenskills. Verwende ihn nicht als Primärskill für Recherche, politische Analyse, Aufgabensteuerung, Dateierstellung, Connectoraktionen oder Kommunikation im Namen anderer Personen."
 ---
 
 # Peter Schullers Schreibstil

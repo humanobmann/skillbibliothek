@@ -1,6 +1,6 @@
 ---
 name: plugin-portfolio-control
-description: Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren Plugin-Namen, Backend-IDs, Skillpaketen, Releases und GitHub-Quellen. Verwenden für Plugin-Aufräumen, Redundanzanalyse, Migration, Versionierung, Berechtigungsprüfung und sichere Entfernung nach Null-Verlust-Gates.
+description: Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren Plugin-Namen, Backend-IDs, Skillpaketen, Releases, GitHub-Quellen und bestehenden Secure MCP Tunneln. Verwenden für Plugin-Aufräumen, Redundanzanalyse, Migration, Versionierung, Berechtigungsprüfung und sichere Entfernung nach Null-Verlust-Gates.
 ---
 
 # Plugin Portfolio Control
@@ -24,7 +24,11 @@ Für jede Komponente erfassen:
 - Nutzungssignal
 - zukünftiger Owner
 
-Technische Skill-URIs sind kein Beweis für einen sichtbaren Plugin-Namen.
+Technische Skill-URIs sind kein Beweis für einen sichtbaren Plugin-Namen. Die Plugin-Marketplace-Suche ist kein vollständiges Privatinventar.
+
+## Verbindungsnachweis
+
+Host, Skill, Plugin, Connector, MCP Server und gegebenenfalls Secure MCP Tunnel einander zuordnen. Dabei fünf Stufen unterscheiden: registriert, zugeordnet, berechtigt, erreichbar, Tool-Read erfolgreich. Fehlt der Zugriff auf Host oder Tunnel-Liste, das Ergebnis als PARTIAL oder NOT_TESTED dokumentieren. Bestehende Tunnel wiederverwenden.
 
 ## Konsolidierung
 
@@ -45,17 +49,18 @@ Vor Entfernung:
 - Zielplugin installiert und verifiziert
 - Release-ID/Backup oder reproduzierbare Quelle vorhanden
 - exaktes zu entfernendes Plugin identifiziert
+- Tests bestanden und Rollback dokumentiert
 - Entfernung ausdrücklich autorisiert
 
 Wenn Plugin Management meldet, dass ein Paket nicht installiert oder nicht deinstallierbar ist, nicht raten. Quelle, Workspace-Policy oder extern verwalteten Installationsweg klären.
 
 ## Destruktive Grenze
 
-Keine Plugin-Entfernung, keine Veröffentlichung und keine weitreichende Berechtigungsänderung ohne eindeutigen Zielbezug und Autorisierung. Reversible Inventar-, Vergleichs- und Validierungsschritte dürfen selbstständig erfolgen.
+Keine Plugin-Entfernung, Veröffentlichung, weitreichende Berechtigungsänderung, Tokenrotation oder Tunnelanpassung ohne eindeutigen Zielbezug und Autorisierung. Reversible Inventar-, Vergleichs- und Validierungsschritte dürfen selbstständig erfolgen.
 
 ## Ausgabe
 
-- Ist-Inventar
+- Ist-Inventar mit Quellenzeit
 - Crosswalk
 - Zielarchitektur
 - Migrationsmatrix

@@ -117,7 +117,7 @@ def validate_config_toml(target_root: Path) -> list[MigrationReportItem]:
         ]
 
     try:
-        parsed = tomllib.loads(config_path.read_text())
+        parsed = tomllib.loads(config_path.read_text(encoding="utf-8-sig"))
     except tomllib.TOMLDecodeError as exc:
         return [
             MigrationReportItem(

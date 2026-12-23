@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Das Ledger ist die interne Quelle fuer verifizierte Aussagen. Das Bilderstellungstool darf sichtbaren Text aus dem Ledger rendern, aber keine neue Zahl, Aussage, Quelle oder Zuschreibung erfinden oder inhaltlich veraendern.
+Das Ledger ist die interne Quelle für verifizierte Aussagen. Das Bilderstellungstool darf sichtbaren Text aus dem Ledger rendern, aber keine neue Zahl, Aussage, Quelle oder Zuschreibung erfinden oder inhaltlich verändern.
 
 ## Struktur
 
@@ -15,8 +15,8 @@ Das Ledger ist die interne Quelle fuer verifizierte Aussagen. Das Bilderstellung
       "id": "C01",
       "type": "fact",
       "status": "verified",
-      "approved_text": "Die gepruefte Zahl betraegt 14,70 Mio. Euro.",
-      "poster_source": "Quelle: Primaerquelle, 2026",
+      "approved_text": "Die geprüfte Zahl beträgt 14,70 Mio. Euro.",
+      "poster_source": "Quelle: Primärquelle, 2026",
       "source_tier": "A",
       "source_note": "Titel, Abschnitt oder Fundstelle",
       "source_url": "https://example.invalid/source",
@@ -49,15 +49,15 @@ Das Ledger ist die interne Quelle fuer verifizierte Aussagen. Das Bilderstellung
 
 Harte Tatsachenclaims brauchen `verified`, Source Tier `A` oder `B`, `source_note` und `poster_source`.
 
-`unverified` und `blocked` nie in faktischen sichtbaren Endtext uebernehmen.
+`unverified` und `blocked` nie in faktischen sichtbaren Endtext übernehmen.
 
 ## Quellen-Tiers
 
-- `A`: Primaerquelle, Gesetz, offizieller Bericht, amtliche Statistik, Originaldokument
-- `B`: verlaessliche institutionelle Sekundaerquelle oder belastbare Fachquelle
-- `C`: serioese Medien- oder Kontextquelle
-- `D`: Partei, Verband, Social Media oder unbestaetigte Position
+- `A`: Primärquelle, Gesetz, offizieller Bericht, amtliche Statistik, Originaldokument
+- `B`: verlässliche institutionelle Sekundärquelle oder belastbare Fachquelle
+- `C`: seriöse Medien- oder Kontextquelle
+- `D`: Partei, Verband, Social Media oder unbestätigte Position
 
 ## Bildtool-Regel
 
-Nach jeder Bildausgabe sichtbare Claims erneut mit `approved_text` und `poster_source` abgleichen. Typografische Modellfehler gelten als inhaltlicher Fehler und muessen mit demselben Bilderstellungstool korrigiert werden.
+Nach jeder Bildausgabe sichtbare Claims erneut mit `approved_text` und `poster_source` abgleichen. Typografische Modellfehler gelten als inhaltlicher Fehler und müssen mit demselben Bilderstellungstool korrigiert werden.

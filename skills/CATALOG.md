@@ -7,7 +7,7 @@ Dieser Index bietet einen kompakten Überblick aller verfügbaren Skills zur res
 | Skill | Pfad | Kurzbeschreibung | Discovery-Tokens |
 |---|---|---|---:|
 | **`workspace-organization`** | [`skills/workspace-organization`](workspace-organization/SKILL.md) | Inventarisiere und ordne erreichbare Chats, Projekte, Dateien und Workflowdokumente mit kontrollierter Autonomie. Verwende den Skill für Workspace-... | ~144 |
-| **`plugin-portfolio-control`** | [`skills/plugin-portfolio-control`](plugin-portfolio-control/SKILL.md) | Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren Plugin-Namen,... | ~87 |
+| **`plugin-portfolio-control`** | [`skills/plugin-portfolio-control`](plugin-portfolio-control/SKILL.md) | Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren ... | ~101 |
 | **`automator`** | [`skills/automator`](automator/SKILL.md) | Entwirft und implementiert konkrete, wiederholbare Automationen für Vereins-, Kommunikations- und Solo-Operations-Prozes... | ~111 |
 | **`action-register`** | [`skills/action-register`](action-register/SKILL.md) | Extrahiere aus Meetings, Chats, Dokumenten, Recherche und unstrukturiertem Material belastbare Entscheidungen, Aufgaben, Owner, Fristen, Abhängigke... | ~90 |
 | **`implementation-documentation-suite`** | [`skills/implementation-documentation-suite`](implementation-documentation-suite/SKILL.md) | Architekturiere und steuere eine kontrollierte Multi-Dokument-Spezifikationssuite für komplexe Software-, Produkt-, Design-, AI- oder bereichsüberg... | ~98 |
@@ -79,10 +79,10 @@ Dieser Index bietet einen kompakten Überblick aller verfügbaren Skills zur res
 | **`humanizer-de-natural`** | [`skills/humanizer-de-natural`](humanizer-de-natural/SKILL.md) | Redigiert bestehenden deutschen Text schnell und schonend so, dass er natürlicher, persönlicher und weniger schablonenhaft wirkt. Verwenden bei Anf... | ~103 |
 | **`instagram-hashtag-research`** | [`skills/instagram-hashtag-research`](instagram-hashtag-research/SKILL.md) | Recherchiert und bewertet aktuelle Instagram-Hashtags ohne MCP-Server, Docker oder lokale Serverinstallation. Verwenden ... | ~169 |
 | **`instagram-text-optimizer`** | [`skills/instagram-text-optimizer`](instagram-text-optimizer/SKILL.md) | Überarbeite kurze Instagram-Captions für Feed, Carousel oder Reel mit klarer Kernbotschaft, mobiler Lesbarkeit, transpar... | ~100 |
-| **`linkedin-content-optimizer`** | [`skills/linkedin-content-optimizer`](linkedin-content-optimizer/SKILL.md) | Optimiert LinkedIn-Beitraege surface-spezifisch fuer Feed und Suggested Posts mit professioneller Relevanz, Dwell-/Skip-Signalen und Eligibility. | ~85 |
-| **`social-platform-algorithm-core`** | [`skills/social-platform-algorithm-core`](social-platform-algorithm-core/SKILL.md) | Gemeinsame Evidenzschicht fuer Ranking, Search, Recommendation Eligibility, Originalitaet, Experimente und Account-Learning. | ~95 |
-| **`tiktok-content-optimizer`** | [`skills/tiktok-content-optimizer`](tiktok-content-optimizer/SKILL.md) | Optimiert TikTok For You und Search mit strikter Trennung von Ranking und Creator-Rewards-Monetarisierung. | ~82 |
-| **`youtube-content-optimizer`** | [`skills/youtube-content-optimizer`](youtube-content-optimizer/SKILL.md) | Optimiert YouTube Home, Suggested, Search und Shorts fuer Appeal, Engagement, Satisfaction und Retention. | ~78 |
+| **`linkedin-content-optimizer`** | [`skills/linkedin-content-optimizer`](linkedin-content-optimizer/SKILL.md) | Optimiert LinkedIn-Beiträge surface-spezifisch für Feed und Suggested Posts anhand dokumentierter professioneller Relevanz, Qualität, Dwell- und ... | ~122 |
+| **`social-platform-algorithm-core`** | [`skills/social-platform-algorithm-core`](social-platform-algorithm-core/SKILL.md) | Analysiert und optimiert Social-Media-Inhalte plattformübergreifend anhand aktueller belegter Ranking-, Search-, Recommendation-Eligibility-, ... | ~138 |
+| **`tiktok-content-optimizer`** | [`skills/tiktok-content-optimizer`](tiktok-content-optimizer/SKILL.md) | Optimiert TikTok-Videoideen, Hooks, Skripte, Captions und Search für For You und TikTok Search anhand dokumentierter Surface-Signale, früher ... | ~125 |
+| **`youtube-content-optimizer`** | [`skills/youtube-content-optimizer`](youtube-content-optimizer/SKILL.md) | Optimiert YouTube-Videos und Shorts surface-spezifisch für Home, Suggested, Search und Shorts anhand dokumentierter Appeal-, Engagement-, ... | ~112 |
 | **`peter-schuller-arbeitssteuerung`** | [`skills/peter-schuller-arbeitssteuerung`](peter-schuller-arbeitssteuerung/SKILL.md) | Organisiere Peter Schullers tägliche Arbeit in ChatGPT Work über Aufgaben, Nachrichten, Kalender, Dateien, Projekte und ... | ~140 |
 | **`peter-schuller-obmann-kommunikation`** | [`skills/peter-schuller-obmann-kommunikation`](peter-schuller-obmann-kommunikation/SKILL.md) | Erstelle und überarbeite öffentliche Vereinskommunikation für Peter Schuller als Obmann oder Vertreter von Menschlichkei... | ~126 |
 | **`peter-schuller-politiker-kommunikation`** | [`skills/peter-schuller-politiker-kommunikation`](peter-schuller-politiker-kommunikation/SKILL.md) | Erstelle und überarbeite politische Texte in Peter Schullers persönlicher oder klar zugeordneter SPÖ-Rolle. Verwende den... | ~141 |
@@ -97,7 +97,7 @@ Dieser Index bietet einen kompakten Überblick aller verfügbaren Skills zur res
 
 | Skill | Pfad | Kurzbeschreibung | Discovery-Tokens |
 |---|---|---|---:|
-| **`design-workflow-router`** | [`skills/design-workflow-router`](design-workflow-router/SKILL.md) | Route visuelle Aufgaben zum passenden Designworkflow für Bildgenerierung, Editorialgrafik, Affinity, Figma, PDF-Redesign, Präsentationen oder templ... | ~96 |
+| **`design-workflow-router`** | [`skills/design-workflow-router`](design-workflow-router/SKILL.md) | Route visual requests to the existing Design & Visual production owner, including Canva native editing, read-only brand reviews, reviewer ... | ~81 |
 | **`affinity-designer`** | [`skills/affinity-designer`](affinity-designer/SKILL.md) | Safely inspect, edit, and export Affinity Designer, Photo, and Publisher documents on Windows through a local Affinity M... | ~88 |
 | **`impeccable`** | [`skills/impeccable`](impeccable/SKILL.md) | Create or apply an evidence-backed visual craft and UX quality pass when a frontend needs a distinctive design direction... | ~126 |
 | **`interaction-design`** | [`skills/interaction-design`](interaction-design/SKILL.md) | Design, review, and implement interaction behavior for digital interfaces, including microinteractions, motion, transiti... | ~137 |
@@ -166,7 +166,7 @@ Dieser Index bietet einen kompakten Überblick aller verfügbaren Skills zur res
 
 | Skill | Pfad | Kurzbeschreibung | Discovery-Tokens |
 |---|---|---|---:|
-| **`adaptive-poster-image-series`** | [`skills/adaptive-poster-image-series`](adaptive-poster-image-series/SKILL.md) | Erzeuge genau zehn getrennte, hochwertige Editorial-, Fakten-, NGO-, politische oder gesellschaftliche Social-Media-Bild... | ~244 |
+| **`adaptive-poster-image-series`** | [`skills/adaptive-poster-image-series`](adaptive-poster-image-series/SKILL.md) | Erzeuge genau zehn getrennte Editorial- oder Social-Media-Rasterbilder mit gemeinsamem Referenzstil und einzeln geprüften Sicherheitsbereichen. ... | ~121 |
 | **`agents-md`** | [`skills/agents-md`](agents-md/SKILL.md) | Create, review, or maintain concise AGENTS.md project instruction files for Codex and other coding agents. Use when onbo... | ~95 |
 | **`brainstorming`** | [`skills/brainstorming`](brainstorming/SKILL.md) | Explore and structure larger, ambiguous, or high-impact product and feature ideas before implementation. Use when goals,... | ~125 |
 | **`define-goal`** | [`skills/define-goal`](define-goal/SKILL.md) | Help the user define a concrete, measurable goal before starting work, especially when they ask to use the goal tool, cr... | ~97 |
@@ -183,7 +183,7 @@ Dieser Index bietet einen kompakten Überblick aller verfügbaren Skills zur res
 | **`secrets-in-file-metadata`** | [`skills/secrets-in-file-metadata`](secrets-in-file-metadata/SKILL.md) | Extract and interpret embedded file metadata with exiftool — EXIF GPS coordinates, camera make, model and serial, DateTi... | ~171 |
 | **`secrets-in-git-history`** | [`skills/secrets-in-git-history`](secrets-in-git-history/SKILL.md) | Mine GitHub, GitLab and git history for identities, infrastructure and leaked credentials using commit author emails, Gi... | ~170 |
 | **`seo-review`** | [`skills/seo-review`](seo-review/SKILL.md) | Perform a focused SEO audit on JavaScript concept pages to maximize search visibility, featured snippet optimization, an... | ~37 |
-| **`ten-separate-images`** | [`skills/ten-separate-images`](ten-separate-images/SKILL.md) | Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen... | ~182 |
+| **`ten-separate-images`** | [`skills/ten-separate-images`](ten-separate-images/SKILL.md) | Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen wie zehn Bilder, 10 ... | ~193 |
 | **`track-planes-and-ships`** | [`skills/track-planes-and-ships`](track-planes-and-ships/SKILL.md) | Track aircraft and vessels from public ADS-B and AIS broadcasts using ADS-B Exchange, Flightradar24, FlightAware, Marine... | ~163 |
 | **`using-superpowers`** | [`skills/using-superpowers`](using-superpowers/SKILL.md) | Route complex software-development work to the smallest relevant Superpowers workflow. Use when Superpowers is explicitl... | ~111 |
 | **`what-an-email-reveals`** | [`skills/what-an-email-reveals`](what-an-email-reveals/SKILL.md) | Investigate an email address — MX and syntactic validation, Gravatar lookup, corporate email-format inference, breach ex... | ~159 |

@@ -11,6 +11,8 @@ Erstelle ein aktuelles, quellennachvollziehbares internes Wochendossier für Rob
 
 Fakten, Analyse, offene Fragen und Textentwürfe müssen unterscheidbar bleiben. Keine individualisierte politische Überzeugungsoptimierung und keine Ableitung politischer Präferenzen aus personenbezogenen Daten.
 
+Ist das eigene Plugin „Laimer Wochendossier“ verfügbar, hat dessen Skill `weekly-dossier` Vorrang: Er bringt die Prüfskripte für Kalenderwoche und Quellenregister mit. Diese Fassung gilt, wenn nur „Politik Österreich“ installiert ist.
+
 ## Standardpfad
 
 1. Prüfen, welche Quellen tatsächlich verfügbar sind. Make ist optional und niemals Voraussetzung für die Dossier-Erstellung.

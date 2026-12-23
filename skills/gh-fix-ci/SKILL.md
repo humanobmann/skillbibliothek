@@ -35,23 +35,24 @@ Prereq: authenticate with the standard GitHub CLI once (for example, run `gh aut
 3. Inspect failing checks (GitHub Actions only).
    - Preferred: run the bundled script (handles gh field drift and job-log fallbacks):
      - `python "<path-to-skill>/scripts/inspect_pr_checks.py" --repo "." --pr "<number-or-url>"`
-     - Add `--json` for machine-friendly output.
+     - Add `--json` for machine-friendly output. The result lists `results` (failing) and `pending`. Pending checks have not passed yet, so rerun the script when they finish.
    - Manual fallback:
      - `gh pr checks <pr> --json name,state,bucket,link,startedAt,completedAt,workflow`
        - If a field is rejected, rerun with the available fields reported by `gh`.
-     - For each failing check, extract the run id from `detailsUrl` and run:
+     - For each failing check, extract the run id and job id from `link` and run:
        - `gh run view <run_id> --json name,workflowName,conclusion,status,url,event,headBranch,headSha`
-       - `gh run view <run_id> --log`
+       - `gh run view --job <job_id> --log-failed`, or `gh run view <run_id> --log-failed` without a job id
      - If the run log says it is still in progress, fetch job logs directly:
        - `gh api "/repos/<owner>/<repo>/actions/jobs/<job_id>/logs" > "<path>"`
 4. Scope non-GitHub Actions checks.
-   - If `detailsUrl` is not a GitHub Actions run, label it as external and only report the URL.
+   - If the link is not a GitHub Actions run, label it as external and only report the URL.
    - Do not attempt Buildkite or other providers; keep the workflow lean.
 5. Summarize failures for the user.
    - Provide the failing check name, run URL (if any), and a concise log snippet.
    - Call out missing logs explicitly.
 6. Create a plan.
-   - Use the `create-plan` skill to draft a concise plan and request approval.
+   - Draft a concise plan, with the `create-plan` skill if it is available, and request approval.
+   - Never plan to skip, delete or weaken a test only to get a green check.
 7. Implement after approval.
    - Apply the approved plan, summarize diffs/tests, and ask about opening a PR.
 8. Recheck status.
@@ -61,7 +62,7 @@ Prereq: authenticate with the standard GitHub CLI once (for example, run `gh aut
 
 ### scripts/inspect_pr_checks.py
 
-Fetch failing PR checks, pull GitHub Actions logs, and extract a failure snippet. Exits non-zero when failures remain so it can be used in automation.
+Fetch failing PR checks, pull GitHub Actions logs, and extract a failure snippet. Exits with 1 when failures remain or the checks could not be read, so it can be used in automation. Read stderr to tell the two apart.
 
 Usage examples:
 - `python "<path-to-skill>/scripts/inspect_pr_checks.py" --repo "." --pr "123"`

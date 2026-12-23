@@ -18,10 +18,27 @@ from typing import Any
 PT_TO_MM = 25.4 / 72.0
 
 
+def pdf_tool(name: str) -> str:
+    candidate = shutil.which(name)
+    if not candidate or not Path(candidate).is_absolute():
+        raise FileNotFoundError(name)
+    path = Path(candidate).resolve(strict=True)
+    script = Path(__file__).resolve()
+    if not path.is_file() or path.suffix.lower() in {".cmd", ".bat"}:
+        raise FileNotFoundError(name)
+    if Path.cwd().resolve() in (path.parent, Path(candidate).parent.resolve()) or script.parents[1] in path.parents:
+        raise FileNotFoundError(name)
+    checkout = script.parent.parent.parent.parent
+    if (checkout / ".git").exists() and checkout in path.parents:
+        raise FileNotFoundError(name)
+    # Start the name that was found: wrappers behind a symlink decide by their own name what to run.
+    return candidate
+
+
 def run(command: list[str]) -> str:
-    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=60)
     if result.returncode:
-        return ""
+        raise subprocess.CalledProcessError(result.returncode, command)
     return result.stdout
 
 
@@ -47,6 +64,18 @@ def parse_page_size(value: str) -> tuple[float, float] | None:
     if not match:
         return None
     return float(match.group(1)), float(match.group(2))
+
+
+def page_sizes(text: str, fallback: str) -> list[tuple[float, float]]:
+    """All page sizes: one odd page breaks a print file even if page 1 is right."""
+    found = [parse_page_size(line) for line in text.splitlines() if re.match(r"Page\s+\d+ size:", line)]
+    sizes = [size for size in found if size] or [size for size in [parse_page_size(fallback)] if size]
+    return sizes
+
+
+def fonts_not_embedded(lines: list[str]) -> int:
+    """pdffonts columns end with: emb sub uni object ID."""
+    return sum(1 for line in lines if re.search(r"\sno\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$", line))
 
 
 def parse_images(text: str) -> dict[str, Any]:
@@ -81,25 +110,52 @@ def parse_images(text: str) -> dict[str, Any]:
 
 
 def inspect(path: Path, expected_pages: int | None, trim: tuple[float, float] | None) -> dict[str, Any]:
-    required = [name for name in ("pdfinfo", "pdftotext", "pdffonts", "pdfimages") if not shutil.which(name)]
-    if required:
-        return {"status": "STOP", "errors": ["Fehlende Programme: " + ", ".join(required)]}
+    tools = {}
+    missing = []
+    for name in ("pdfinfo", "pdftotext", "pdffonts", "pdfimages"):
+        try:
+            tools[name] = pdf_tool(name)
+        except (OSError, RuntimeError):
+            missing.append(name)
+    if missing:
+        return {"status": "STOP", "errors": ["Fehlende oder unsichere Programme: " + ", ".join(missing)]}
 
-    info = parse_pdfinfo(run(["pdfinfo", str(path)]))
-    pages = int(info.get("Pages", "0") or 0)
-    size = parse_page_size(info.get("Page size", ""))
+    try:
+        source = path.resolve(strict=True)
+        if not source.is_file():
+            return {"status": "STOP", "errors": ["Keine PDF-Datei."]}
+        filename = str(source)
+        info = parse_pdfinfo(info_text := run([tools["pdfinfo"], "-f", "1", "-l", "100000", filename]))
+        pages = int(info.get("Pages", "0"))
+        if pages < 1:
+            return {"status": "STOP", "errors": ["Ungültige Seitenzahl."]}
+        sizes = page_sizes(info_text, info.get("Page size", ""))
+        size = sizes[0] if sizes else None
+        text_sample = run([tools["pdftotext"], "-f", "1", "-l", str(min(pages, 25)), filename, "-"])
+        fonts = run([tools["pdffonts"], filename])
+        images = parse_images(run([tools["pdfimages"], "-list", filename]))
+        byte_count = source.stat().st_size
+        digest = sha256(source)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        return {"status": "STOP", "errors": [f"PDF-Prüfung fehlgeschlagen ({type(error).__name__})."]}
     size_mm = [round(size[0] * PT_TO_MM, 3), round(size[1] * PT_TO_MM, 3)] if size else None
-    text_sample = run(["pdftotext", "-f", "1", "-l", str(min(pages, 25)), str(path), "-"])
     font_lines = [
-        line for line in run(["pdffonts", str(path)]).splitlines()
+        line for line in fonts.splitlines()
         if line.strip() and not line.startswith("name") and not set(line.strip()) <= {"-", " "}
     ]
-    images = parse_images(run(["pdfimages", "-list", str(path)]))
     risks: list[str] = []
     warnings: list[str] = []
 
     if expected_pages is not None and pages != expected_pages:
         risks.append(f"PDF hat {pages} statt erwarteter {expected_pages} Seiten.")
+    odd_pages = sum(1 for other in sizes if max(abs(other[0] - size[0]), abs(other[1] - size[1])) * PT_TO_MM > 0.25)
+    if odd_pages:
+        risks.append(f"{odd_pages} Seiten weichen vom Format der ersten Seite ab.")
+    not_embedded = fonts_not_embedded(font_lines)
+    if not_embedded:
+        risks.append(f"{not_embedded} Schriften sind nicht eingebettet.")
+    if trim and not size:
+        risks.append("Seitengröße nicht lesbar. Trimformat ist nicht geprüft.")
     bleed = None
     if trim and size_mm:
         bleed_x = round((size_mm[0] - trim[0]) / 2, 3)
@@ -121,8 +177,8 @@ def inspect(path: Path, expected_pages: int | None, trim: tuple[float, float] | 
     return {
         "status": "STOP" if risks else ("CHECK" if warnings else "READY"),
         "path": str(path),
-        "bytes": path.stat().st_size,
-        "sha256": sha256(path),
+        "bytes": byte_count,
+        "sha256": digest,
         "pages": pages,
         "page_size_mm": size_mm,
         "expected_trim_mm": list(trim) if trim else None,
@@ -133,6 +189,8 @@ def inspect(path: Path, expected_pages: int | None, trim: tuple[float, float] | 
         "producer": info.get("Producer"),
         "extractable_text_chars_first_25_pages": len(text_sample.strip()),
         "font_rows": len(font_lines),
+        "fonts_not_embedded": not_embedded,
+        "pages_with_other_size": odd_pages,
         "images": {key: value for key, value in images.items() if key != "rows"},
         "risks": risks,
         "warnings": warnings,

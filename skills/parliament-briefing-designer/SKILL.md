@@ -25,8 +25,8 @@ Use these sections in this order unless the source material demands a minor adju
 6. Line to Take
 7. Erwartbare Gegenargumente und Antwortlinie
 8. Parlamentarische Hebel
-9. Konkrete Fragen fuer eine parlamentarische Anfrage
-10. Ergebnis oder naechster Schritt
+9. Konkrete Fragen für eine parlamentarische Anfrage
+10. Ergebnis oder nächster Schritt
 
 Consult `references/briefing-structure.md` for the full content model.
 
@@ -46,7 +46,7 @@ Consult `references/design-system.md` before designing pages.
 
 1. Use the user-provided source material as the primary basis.
 2. Do not invent facts, dates, functions, figures, sources, or political positions.
-3. Mark unsupported points as `zu pruefen` or `offen`.
+3. Mark unsupported points as `zu prüfen` or `offen`.
 4. Preserve the distinction between fact, assessment, political conclusion, and proposed wording.
 5. Keep security-sensitive information aggregated. Do not expose operationally sensitive stocks, site-level capabilities, readiness patterns or protected location details merely because they appear in source material.
 6. Keep the document neutral-parliamentary unless the user explicitly asks for a party-internal version.
@@ -76,7 +76,7 @@ When enough content is available, create a JSON input and run:
 python scripts/build_at_parliament_briefing.py input.json output.pdf
 ```
 
-The script accepts fields such as `title`, `subtitle`, `metadata`, `purpose`, `kurzlage`, `politische_hauptlinie`, `facts`, `bewertung`, `line_to_take`, `gegenargumente`, `hebel`, `fragen`, `kernforderung`, and `sources`.
+The script accepts fields such as `title`, `subtitle`, `metadata`, `purpose`, `kurzlage`, `politische_hauptlinie`, `facts`, `bewertung`, `line_to_take`, `gegenargumente`, `hebel`, `fragen`, `kernforderung`, `naechster_schritt`, and `sources`. Give each fact a `source`. A fact without one is printed as `Quelle: offen` and listed on stderr; resolve or name it before delivery.
 
 Use `references/sample-input.example.json` as a starting point.
 

@@ -2,9 +2,9 @@
 
 ## Zweck
 
-Diese Werte sind konservative interne Produktionsreserven fuer robuste Social-Media-Ausgaben. Sie sind **keine behaupteten offiziellen Safe Zones** von Meta, Instagram oder TikTok.
+Diese Werte sind konservative interne Produktionsreserven für robuste Social-Media-Ausgaben. Sie sind **keine behaupteten offiziellen Safe Zones** von Meta, Instagram oder TikTok.
 
-Wenn aktuelle Plattformdokumentation, reale UI-Tests oder ein konkreter Placement-Typ mehr Platz benoetigen, gilt immer der groessere Sicherheitsabstand.
+Wenn aktuelle Plattformdokumentation, reale UI-Tests oder ein konkreter Placement-Typ mehr Platz benötigen, gilt immer der größere Sicherheitsabstand.
 
 ## Verbindliche Masterformate
 
@@ -12,15 +12,15 @@ Wenn aktuelle Plattformdokumentation, reale UI-Tests oder ein konkreter Placemen
 
 - Canvas: 1080 x 1350 px
 - Profil: `feed_4x5`
-- aeusserster technischer Rand: keine kritische Information innerhalb der aeussersten 40 px
+- äußerster technischer Rand: keine kritische Information innerhalb der äußersten 40 px
 - kritischer Text links: mindestens 100 px
 - kritischer Text rechts: mindestens 100 px
 - kritischer Text oben: mindestens 100 px
 - kritischer Text unten: mindestens 120 px
 - empfohlener Hauptinhaltsbereich: x = 100 bis 980, y = 100 bis 1230
-- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusaetzlicher optischer Freiraum
-- Quelle vollstaendig innerhalb des sicheren Innenbereichs; Quellen, Namen, Zahlen, CTA oder Logos nie ausserhalb des Hauptinhaltsbereichs
-- zentrale Gesichter, Haende, Maschinen oder andere bedeutungstragende Motive: mindestens 12 % Crop-Reserve um den relevanten Motivkern
+- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusätzlicher optischer Freiraum
+- Quelle vollständig innerhalb des sicheren Innenbereichs; Quellen, Namen, Zahlen, CTA oder Logos nie außerhalb des Hauptinhaltsbereichs
+- zentrale Gesichter, Hände, Maschinen oder andere bedeutungstragende Motive: mindestens 12 % Crop-Reserve um den relevanten Motivkern
 
 ### Feed 1:1
 
@@ -28,35 +28,35 @@ Wenn aktuelle Plattformdokumentation, reale UI-Tests oder ein konkreter Placemen
 - Profil: `square_1x1`
 - kritischer Inhalt innerhalb eines zentrierten 900 x 900 px Bereichs
 - daraus resultierender Innenrand: 90 px an allen Seiten
-- Quelle nicht naeher als 90 px an den unteren Rand
-- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusaetzlicher optischer Freiraum
+- Quelle nicht näher als 90 px an den unteren Rand
+- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusätzlicher optischer Freiraum
 - zentrale Motive: mindestens 12 % Crop-Reserve
 
 ### Story / Reel / TikTok 9:16
 
 - Canvas: 1080 x 1920 px
 - Profil: `vertical_9x16`
-- linker Innenrand fuer kritischen Text: mindestens 90 px
+- linker Innenrand für kritischen Text: mindestens 90 px
 - rechter UI-Reservebereich: mindestens 160 px
 - obere Reserve: mindestens 288 px, entsprechend 15 %
 - untere Reserve: mindestens 384 px, entsprechend 20 %
 - kritische Text- und Quelleninformation bleibt innerhalb des verbleibenden zentralen Bereichs
-- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusaetzlicher optischer Freiraum
+- Hero-Zahlen oder dominante Keywords: mindestens 8 % zusätzlicher optischer Freiraum
 - zentrale Motive: mindestens 12 % Crop-Reserve
-- wenn ein Placement mehr UI ueberlagert, Reserve vergroessern
+- wenn ein Placement mehr UI überlagert, Reserve vergrößern
 
 ## Harte Regeln
 
-1. Varianten werden neu komponiert. Kein automatisches Cropping oder blosses Skalieren eines anderen Seitenverhaeltnisses.
+1. Varianten werden neu komponiert. Kein automatisches Cropping oder bloßes Skalieren eines anderen Seitenverhältnisses.
 2. Text darf nicht nur technisch innerhalb des Canvas liegen, sondern muss mit sichtbarer optischer Reserve gesetzt sein.
-3. Headlines, Hero-Zahlen, Quellen und zentrale Motive duerfen keine Schnittkante beruehren.
+3. Headlines, Hero-Zahlen, Quellen und zentrale Motive dürfen keine Schnittkante berühren.
 4. Bei Faktenmotiven darf eine Quellenzeile nie in eine unsichere UI-Zone verschoben werden.
-5. Ein Motiv ist erst freigabefaehig, wenn die konkrete Ausgabe visuell gegen ihr Safe-Zone-Profil geprueft wurde.
-6. Safe-Zone-Konformitaet ist ein Release-Gate, kein optionaler Gestaltungshinweis.
+5. Ein Motiv ist erst freigabefähig, wenn die konkrete Ausgabe visuell gegen ihr Safe-Zone-Profil geprüft wurde.
+6. Safe-Zone-Konformität ist ein Release-Gate, kein optionaler Gestaltungshinweis.
 
 ## Cross-Platform-Ausgabe
 
-Wenn der Nutzer Facebook und Instagram plus Story/Reel/TikTok oder sinngemaess `alle Social-Formate` verlangt, gilt `delivery_mode=full_social_30`.
+Wenn der Nutzer Facebook und Instagram plus Story/Reel/TikTok oder sinngemäß `alle Social-Formate` verlangt, gilt `delivery_mode=full_social_30`.
 
 Dann entstehen aus zehn Master-Slots exakt 30 getrennte Enddateien:
 
@@ -78,4 +78,4 @@ bis Slot 10.
 
 ## Politische und faktische Inhalte
 
-Safe Zones aendern keine Fakten- oder Quellenanforderungen. Factual Mode, Claim Ledger, sichtbarer Text und Quellenkennzeichnung bleiben fuer jede Variante identisch verbindlich.
+Safe Zones ändern keine Fakten- oder Quellenanforderungen. Factual Mode, Claim Ledger, sichtbarer Text und Quellenkennzeichnung bleiben für jede Variante identisch verbindlich.

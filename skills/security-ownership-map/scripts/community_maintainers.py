@@ -9,7 +9,7 @@ import datetime as dt
 import json
 import math
 import re
-import subprocess
+import runpy
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -304,34 +304,10 @@ def iter_commits_from_json(
 def iter_commits_from_git(
     repo: str, since: str | None, until: str | None, include_merges: bool
 ) -> Iterable[dict[str, object]]:
-    cmd = [
-        "git",
-        "-C",
-        repo,
-        "log",
-        "--name-only",
-        "--no-renames",
-        "--date=iso-strict",
-        "--format=---%n%H%n%P%n%an%n%ae%n%ad%n%cn%n%ce%n%cd",
-    ]
-    if not include_merges:
-        cmd.append("--no-merges")
-    if since:
-        cmd.extend(["--since", since])
-    if until:
-        cmd.extend(["--until", until])
-
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    assert proc.stdout is not None
-
+    # Load the sibling by absolute path, so the caller's directory does not matter.
+    history = runpy.run_path(str(Path(__file__).resolve().with_name("git_history_options.py")))["history_lines"]
     block: list[str] = []
-    for line in proc.stdout:
-        line = line.rstrip("\n")
+    for line in history(repo, since, until, include_merges):
         if line == "---":
             if block:
                 yield from parse_git_block(block)
@@ -340,11 +316,6 @@ def iter_commits_from_git(
             block.append(line)
     if block:
         yield from parse_git_block(block)
-
-    stderr = proc.stderr.read() if proc.stderr else ""
-    exit_code = proc.wait()
-    if exit_code != 0:
-        raise RuntimeError(stderr.strip() or "git log failed")
 
 
 def parse_git_block(block: list[str]) -> Iterable[dict[str, object]]:
@@ -541,4 +512,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (OSError, RuntimeError) as exc:
+        raise SystemExit(f"git history not readable: {exc}") from None

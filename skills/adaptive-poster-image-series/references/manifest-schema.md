@@ -22,4 +22,4 @@ Nur Metadaten der mit dem Bilderstellungstool erzeugten Endbilder dokumentieren.
 }
 ```
 
-Exakt zehn Mastereintraege. `image_tool_only` muss `true` sein.
+Exakt zehn Mastereinträge. `image_tool_only` muss `true` sein.

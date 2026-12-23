@@ -6,7 +6,15 @@ Basis der data.gv.at-Suche:
 
 `https://www.data.gv.at/api/hub/search`
 
-Eine aktuelle Suchroute kann beispielsweise unter `/search` liegen. Vor produktiver Nutzung OpenAPI oder Portal-Dokumentation prüfen.
+Am 22.12.2026 lesend geprüft:
+
+| Adresse | Ergebnis |
+|---|---|
+| `https://www.data.gv.at/api/hub/search/search?filter=dataset&limit=1` | 200, JSON mit `result.count` und `result.results` |
+| `https://www.data.gv.at/api/hub/search/ckan/package_search?rows=1` | 200, CKAN-kompatible Antwort für Altintegrationen |
+| `https://www.data.gv.at/katalog/api/3/action/package_search` | 404, alte CKAN-Adresse; nicht mehr verwenden |
+
+Vor produktiver Nutzung OpenAPI oder Portal-Dokumentation erneut prüfen.
 
 Typische Suchparameter können enthalten:
 

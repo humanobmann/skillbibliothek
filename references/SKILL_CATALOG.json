@@ -13,9 +13,9 @@
       "name": "adaptive-poster-image-series",
       "folder": "adaptive-poster-image-series",
       "category": "Spezial- & Hilfsskills",
-      "description": "Erzeuge genau zehn getrennte, hochwertige Editorial-, Fakten-, NGO-, politische\noder gesellschaftliche Social-Media-Bilder aus einem Thema, zehn Texten oder zehn\nVorlagen. Verwende den Skill auch fuer Facebook-optimierte Einzel- und Mehrbildsets.\nFuer jede finale Bilddatei ausschliesslich das normale ChatGPT-Bilderstellungstool\nverwenden: ein Slot, ein Aufruf, ein Bild, n=1; keine SVG-, Canvas-, Adobe-, Firefly-,\nPython- oder sonstige externe Bildproduktion. Arbeite standardmaessig mit einem\nfest gebundenen Referenzdesign mit den drei mitgelieferten Stilankern. Die\nDesignsprache aus Ivory, Signalrot, Graphit, grosser Grotesk-Typografie und\nintegrierter Bildzone ist Standard fuer jedes Motiv. Fakten vorab verifizieren, sichtbaren Text nach jeder Ausgabe exakt pruefen, nur fehlerhafte Slots\nmit demselben Bildtool korrigieren und niemals Collagen, Kontaktboegen,\nMehrfachpanels, Fake-Evidence oder ungefragtes Branding als Endprodukt liefern.",
-      "tokens": 3432,
-      "discovery_tokens": 244
+      "description": "Erzeuge genau zehn getrennte Editorial- oder Social-Media-Rasterbilder mit gemeinsamem Referenzstil und einzeln geprüften Sicherheitsbereichen. Nutze diesen Skill für ausdrücklich zehn fertige Bilddateien oder Adaptionen einer solchen Zehnerserie. Nicht für einzelne Grafiken, beliebige Bildzahlen oder native bearbeitbare Canva-Vorlagen. Produktion nur mit dem nativen Bildtool, ein serieller Aufruf je Motiv. Keine Collagen und kein ungefragtes Branding.",
+      "tokens": 3978,
+      "discovery_tokens": 121
     },
     {
       "name": "affinity-designer",
@@ -30,7 +30,7 @@
       "folder": "agentic-ai-orchestration-governance",
       "category": "Agentic AI Orchestration Governance",
       "description": "Design and govern multi-agent and autonomous agent orchestration, including least-privilege tool-permission scoping, iteration and context-window budgets, loop and runaway-cost prevention, human-escalation triggers, and kill switches. Use for multi-agent systems, autonomous CLI/agent loops, tool-use governance, agent-to-agent delegation, guardrails against infinite loops or context-window overflow, agent cost caps, or agent incident response. Prefer hard iteration/token/cost ceilings, explicit least-privilege tool scopes, and mandatory human-escalation triggers over unbounded autonomous execution.",
-      "tokens": 957,
+      "tokens": 997,
       "discovery_tokens": 159
     },
     {
@@ -62,7 +62,7 @@
       "folder": "automator",
       "category": "Automation, CLI & Testing",
       "description": "Entwirft und implementiert konkrete, wiederholbare Automationen für Vereins-, Kommunikations- und Solo-Operations-Prozesse. Nutze diesen Skill, wenn der Nutzer ausdrücklich einen Ablauf automatisieren, vereinfachen, dokumentieren, zeitgesteuert ausführen oder mit Apps, Connectoren, n8n, Make, CiviCRM oder ähnlichen Systemen verbinden will. Nicht für einmalige App-Nutzung, allgemeine Produktberatung oder bloße Textentwürfe verwenden.",
-      "tokens": 2455,
+      "tokens": 2432,
       "discovery_tokens": 111
     },
     {
@@ -126,7 +126,7 @@
       "folder": "danke-fuer-nichts-outreach",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Plane, prüfe und dokumentiere individuellen Presse-, Podcast-, Organisations-, Rezensions- und Buchhandels-Outreach für „Danke für nichts“. Verwende den Skill für Kontaktprüfung, Zustellbarkeitsgates, segmentierte Kleinstwellen, persönliche Mailentwürfe, HubSpot- und Outlook-Routing, Versandledger, Bounce-Klassifikation, Antworten, Follow-ups und Wiederanlauf nach Zwischenfällen. Verwende ihn nicht für allgemeines Kampagnenmanagement, Publishing-Daten, Massenmail oder Vereins- und Parteikontakte ohne ausdrücklichen Buchbezug.",
-      "tokens": 2140,
+      "tokens": 2243,
       "discovery_tokens": 139
     },
     {
@@ -150,7 +150,7 @@
       "folder": "deep-research",
       "category": "Recherche & Verifikation",
       "description": "Use this skill instead of WebSearch for ANY question requiring web research. Trigger on queries like \"what is X\", \"explain X\", \"compare X and Y\", \"research X\", or before content generation tasks. Provides systematic multi-angle research methodology instead of single superficial searches. Use this proactively when the user's question needs online information.",
-      "tokens": 1961,
+      "tokens": 2723,
       "discovery_tokens": 93
     },
     {
@@ -165,25 +165,25 @@
       "name": "design-style-curator",
       "folder": "design-style-curator",
       "category": "Design, UI/UX & Frontend",
-      "description": "Use when exploring, choosing or comparing visual design styles or translating the open-source Bergside awesome-design-skills collection into a suitable project-specific art direction; not for automatically installing all third-party skills.",
-      "tokens": 760,
-      "discovery_tokens": 60
+      "description": "Select and adapt visual design directions from the 67-name Bergside inspiration index and verified user references. Use for style comparisons and anti-generic art direction, not for automatically installing or executing third-party skills.",
+      "tokens": 675,
+      "discovery_tokens": 64
     },
     {
       "name": "design-visual-director",
       "folder": "design-visual-director",
       "category": "Design, UI/UX & Frontend",
-      "description": "Use for demanding graphic, editorial, social, print, image, motion or visual design tasks when the user wants professional art direction, implementation, refinement or verifiable quality assurance. Delegate guided questions to guided-design-brief and style exploration to design-style-curator.",
-      "tokens": 1510,
-      "discovery_tokens": 74
+      "description": "Central entry point for Design & Visual: create, edit, review or finalize graphic, editorial, Canva, social, print and brand designs. Delegate only the needed stage to a specialist; use the router only when output ownership is unclear. Protect supplied text, people, references and original assets; select a real production tool and verify the resulting deliverable.",
+      "tokens": 2204,
+      "discovery_tokens": 97
     },
     {
       "name": "design-workflow-router",
       "folder": "design-workflow-router",
       "category": "Design, UI/UX & Frontend",
-      "description": "Route visuelle Aufgaben zum passenden Designworkflow für Bildgenerierung, Editorialgrafik, Affinity, Figma, PDF-Redesign, Präsentationen oder templatebasierte Designwerkzeuge. Verwenden, wenn das gewünschte Ergebnis klar visuell ist, aber Werkzeug, Produktionsweg oder Dateiformat noch gewählt werden muss. Keine Gestaltung simulieren, wenn das benötigte Werkzeug nicht verfügbar ist.",
-      "tokens": 436,
-      "discovery_tokens": 96
+      "description": "Route visual requests to the existing Design & Visual production owner, including Canva native editing, read-only brand reviews, reviewer feedback, Autofill batches, social format adaptations, Canva Dev MCP, Affinity, Figma, print and image series. Preserve project scope and required preview approvals.",
+      "tokens": 1438,
+      "discovery_tokens": 81
     },
     {
       "name": "dig-through-data-brokers",
@@ -206,7 +206,7 @@
       "folder": "facebook-text-optimizer",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Überarbeite Facebook-Beiträge und Captions für Klarheit, Glaubwürdigkeit, mobile Lesbarkeit und einen passenden Handlungsimpuls. Verwenden bei Facebook-Posts für persönliche, politische, Vereins-, Kampagnen- oder Informationskommunikation. Aktuelle oder strittige Aussagen vor einer Verstärkung prüfen; keine Reichweitenversprechen, Clickbait oder Engagement-Bait erzeugen.",
-      "tokens": 1104,
+      "tokens": 1445,
       "discovery_tokens": 99
     },
     {
@@ -254,7 +254,7 @@
       "folder": "find-skills",
       "category": "OSINT & Forensic Investigation",
       "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.",
-      "tokens": 1364,
+      "tokens": 1550,
       "discovery_tokens": 78
     },
     {
@@ -302,7 +302,7 @@
       "folder": "gh-address-comments",
       "category": "Automation, CLI & Testing",
       "description": "Help address review/issue comments on the open GitHub PR for the current branch using gh CLI; verify gh auth first and prompt the user to authenticate if not logged in.",
-      "tokens": 319,
+      "tokens": 449,
       "discovery_tokens": 46
     },
     {
@@ -310,7 +310,7 @@
       "folder": "gh-fix-ci",
       "category": "Automation, CLI & Testing",
       "description": "Use when a user asks to debug or fix failing GitHub PR checks that run in GitHub Actions; use `gh` to inspect checks and logs, summarize failure context, draft a fix plan, and implement only after explicit approval. Treat external providers (for example Buildkite) as out of scope and report only the details URL.",
-      "tokens": 912,
+      "tokens": 1002,
       "discovery_tokens": 80
     },
     {
@@ -349,9 +349,9 @@
       "name": "guided-design-brief",
       "folder": "guided-design-brief",
       "category": "Design, UI/UX & Frontend",
-      "description": "Start a guided, interactive design questionnaire in ChatGPT or Codex when the user requests a design wizard, virtual interview, step-by-step choices, help deciding a visual direction, or a structured briefing before creation. Skip already supplied facts; complete with a production-ready brief.",
-      "tokens": 1151,
-      "discovery_tokens": 74
+      "description": "Guide a user through an adaptive virtual design interview in chat when they request a questionnaire, creative decision aid or step-by-step visual planning. Do not activate for a complete production brief or a request merely to create an editable Canva file; use the Director instead. Skip known facts and deliver a ready-to-produce brief.",
+      "tokens": 1531,
+      "discovery_tokens": 89
     },
     {
       "name": "humanizer-de",
@@ -382,7 +382,7 @@
       "folder": "impeccable",
       "category": "Design, UI/UX & Frontend",
       "description": "Create or apply an evidence-backed visual craft and UX quality pass when a frontend needs a distinctive design direction, critique, hardening, final polish, or removal of generic AI styling. Use as the visual quality layer for websites, landing pages, product interfaces, and design systems when intentional aesthetics materially matter. Do not use as the default for ordinary frontend implementation, framework mechanics, an isolated interaction issue, guideline-only compliance, or backend work.",
-      "tokens": 2174,
+      "tokens": 2191,
       "discovery_tokens": 126
     },
     {
@@ -406,7 +406,7 @@
       "folder": "instagram-hashtag-research",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Recherchiert und bewertet aktuelle Instagram-Hashtags ohne MCP-Server, Docker oder lokale Serverinstallation. Verwenden bei Anfragen nach Instagram-Hashtags, Hashtag-Recherche, Hashtag-Auswahl, Social-SEO-Tags, regionalen oder thematischen Tags sowie zur belegbaren Hashtag-Prüfung für Feed, Carousel oder Reel. Arbeitet mit verfügbarer Browser- oder Web-Recherche, optional mit einer normalen eingeloggten Instagram-Sitzung, trennt Kandidaten von verifizierter Evidenz, erfindet keine Reichweiten-, Trend- oder Volumenwerte und liefert standardmäßig 3 bis maximal 5 belastbare Hashtags mit Prüfdatum, Quellenbasis, Evidenzstatus und relevanten Ausschlüssen.",
-      "tokens": 2031,
+      "tokens": 2027,
       "discovery_tokens": 171
     },
     {
@@ -414,7 +414,7 @@
       "folder": "instagram-text-optimizer",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Überarbeite kurze Instagram-Captions für Feed, Carousel oder Reel mit klarer Kernbotschaft, mobiler Lesbarkeit, transparenter Textlänge und verpflichtender aktueller Hashtag-Recherche. Verwenden bei persönlichen, Vereins-, politischen, Kampagnen- oder Informationsposts für Instagram. Keine Reichweitenversprechen, erfundenen Trenddaten oder unpassenden Hashtag-Blöcke erzeugen.",
-      "tokens": 1161,
+      "tokens": 1346,
       "discovery_tokens": 100
     },
     {
@@ -462,7 +462,7 @@
       "folder": "journalistic-osint-governance",
       "category": "OSINT & Forensic Investigation",
       "description": "Govern a public-interest or investigative-journalism OSINT inquiry before collection, publication,\nor cross-border sharing. Use for corruption, public-office accountability, corporate ownership,\nhuman-rights, conflict, political, media-forensics, source-protection, or sensitive-personal-data\ninvestigations. Establishes lawful scope, necessity and proportionality, source protection, data\nminimisation, a verifiable evidence record, publication fairness and mandatory editor/legal stop-gates.",
-      "tokens": 1868,
+      "tokens": 2333,
       "discovery_tokens": 130
     },
     {
@@ -485,9 +485,9 @@
       "name": "linkedin-content-optimizer",
       "folder": "linkedin-content-optimizer",
       "category": "Content, Kampagnen & Kommunikation",
-      "description": "Optimiert LinkedIn-Beitraege surface-spezifisch fuer Feed und Suggested Posts anhand dokumentierter professioneller Relevanz, Qualitaet, Dwell-/Skip-Signale und Recommendation Eligibility.",
-      "tokens": 0,
-      "discovery_tokens": 0
+      "description": "Optimiert LinkedIn-Beiträge surface-spezifisch für Feed und Suggested Posts anhand dokumentierter professioneller Relevanz, Qualität, Dwell- und Skip-Signale, aktiver Interaktion, Kontext und Recommendation Eligibility. Verwenden bei LinkedIn-Posts, Thought Leadership, Feed-Ranking, Hook-, Dwell-Time-, Kommentar- oder Algorithmusfragen. Keine Golden-Hour-Mythen, Engagement-Pods, statischen Dwell-Schwellen, erfundenen Signalgewichte oder Reichweitengarantien.",
+      "tokens": 931,
+      "discovery_tokens": 122
     },
     {
       "name": "low-code-no-code-engineering",
@@ -534,7 +534,7 @@
       "folder": "openai-workflow-router",
       "category": "Orchestrierung & Control Plane",
       "description": "Route tasks across ChatGPT Chat, Work, Codex, local projects, Skills, plugins, connectors, MCP and artifact workflows. Use whenever a request spans multiple OpenAI surfaces, asks where a task should run, needs a handoff between research, documents and code, or risks duplicate/conflicting Skills or plugins. Prefer portable Skills across surfaces, keep environment-specific capabilities only where their runtime exists, and define fallbacks when a capability is unavailable.",
-      "tokens": 2616,
+      "tokens": 2725,
       "discovery_tokens": 124
     },
     {
@@ -558,7 +558,7 @@
       "folder": "parliament-briefing-designer",
       "category": "Spezial- & Hilfsskills",
       "description": "Creates and finalizes concise Austrian parliamentary briefing PDFs from dossiers, research notes, Markdown, or structured JSON. Use for a professional Briefing Note, parlamentarisches Briefing, Abgeordnetenbriefing, Ausschussvorbereitung, source-backed parliamentary question pack, opposition/response lines, or a sober Austrian institutional briefing design. Do not use for political research without a briefing deliverable, generic PDF redesign, party campaign dossiers, or claims that still require substantive verification before condensation.",
-      "tokens": 1279,
+      "tokens": 1317,
       "discovery_tokens": 143
     },
     {
@@ -614,7 +614,7 @@
       "folder": "peter-schuller-schreibstil",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Verfasse oder überarbeite deutsche Texte in Peter Schullers persönlicher Stimme: direkt, klar, menschlich, österreichisch geprägt, mit wenig Dialekt, natürlichem Rhythmus und ohne typische KI-Schablonen. Verwende den Skill für persönliche Nachrichten, E-Mails, Behördenkorrespondenz, Beschwerden, technische Supporttexte sowie als sprachliches Overlay gemeinsam mit Vereins- oder politischen Rollenskills. Verwende ihn nicht als Primärskill für Recherche, politische Analyse, Aufgabensteuerung, Dateierstellung, Connectoraktionen oder Kommunikation im Namen anderer Personen.",
-      "tokens": 1362,
+      "tokens": 1361,
       "discovery_tokens": 144
     },
     {
@@ -645,9 +645,9 @@
       "name": "plugin-portfolio-control",
       "folder": "plugin-portfolio-control",
       "category": "Automation, CLI & Testing",
-      "description": "Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren Plugin-Namen, Backend-IDs, Skillpaketen, Releases und GitHub-Quellen. Verwenden für Plugin-Aufräumen, Redundanzanalyse, Migration, Versionierung, Berechtigungsprüfung und sichere Entfernung nach Null-Verlust-Gates.",
-      "tokens": 535,
-      "discovery_tokens": 87
+      "description": "Inventarisiere, konsolidiere, migriere und überprüfe ein ChatGPT/Codex Plugin- und Skill-Portfolio mit klarer Trennung von sichtbaren Plugin-Namen, Backend-IDs, Skillpaketen, Releases, GitHub-Quellen und bestehenden Secure MCP Tunneln. Verwenden für Plugin-Aufräumen, Redundanzanalyse, Migration, Versionierung, Berechtigungsprüfung und sichere Entfernung nach Null-Verlust-Gates.",
+      "tokens": 671,
+      "discovery_tokens": 101
     },
     {
       "name": "politik-analyse",
@@ -726,7 +726,7 @@
       "folder": "secrets-in-git-history",
       "category": "Spezial- & Hilfsskills",
       "description": "Mine GitHub, GitLab and git history for identities, infrastructure and leaked credentials\nusing commit author emails, GitHub code search, the commit .patch endpoint, trufflehog,\ngitleaks, git log pickaxe and full-ref history scans. Use when investigating a developer or\norganisation on GitHub, finding leaked API keys, AWS keys or tokens in code, enumerating org\nmembers and their personal repos, or recovering secrets deleted from HEAD but still present\nin history or forks. Applies to software supply-chain risk, credential exposure response,\nM&A technical diligence, and insider-threat investigation. Reference at\nuseosint.com/skills/secrets-in-git-history.",
-      "tokens": 3403,
+      "tokens": 3481,
       "discovery_tokens": 170
     },
     {
@@ -742,7 +742,7 @@
       "folder": "security-gate",
       "category": "Sicherheit & Governance",
       "description": "Route software changes through the correct security review before release. Use when a repository, API, web app, automation, MCP server, agent workflow, deployment, dependency change, secret-handling change, or infrastructure change needs a security gate, or when deciding between portable security guidance and Codex Security scans. Prefer OpenAI security-best-practices for secure-by-default guidance, use OpenAI security-threat-model for material architectural trust-boundary analysis, and use Codex Security plugin scans only when that runtime is available.",
-      "tokens": 1181,
+      "tokens": 1332,
       "discovery_tokens": 143
     },
     {
@@ -750,7 +750,7 @@
       "folder": "security-ownership-map",
       "category": "Sicherheit & Governance",
       "description": "Analyze git repositories to build a security ownership topology (people-to-file), compute bus factor and sensitive-code ownership, and export CSV/JSON for graph databases and visualization. Trigger only when the user explicitly wants a security-oriented ownership or bus-factor analysis grounded in git history (for example: orphaned sensitive code, security maintainers, CODEOWNERS reality checks for risk, sensitive hotspots, or ownership clusters). Do not trigger for general maintainer lists or non-security ownership questions.",
-      "tokens": 2183,
+      "tokens": 2146,
       "discovery_tokens": 138
     },
     {
@@ -782,7 +782,7 @@
       "folder": "skill-security-auditor",
       "category": "Sicherheit & Governance",
       "description": "Security audit and vulnerability scanning for AI agent skills before installation or activation. Detects prompt injection, zero-width unicode attacks, dangerous code execution (eval, exec, shell=True), credential harvesting, and supply chain risks.",
-      "tokens": 732,
+      "tokens": 1065,
       "discovery_tokens": 67
     },
     {
@@ -790,16 +790,16 @@
       "folder": "social-content-engine",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Entwirf und betreibe ein wiederverwendbares Social-Content-System über mehrere Plattformen: Themenfelder, Formate, Ideenaufnahme, Produktion, Repurposing, Redaktionsplanung, Experimente, KPI und Governance. Verwenden für Content-Strategie und wiederkehrende Produktion, nicht für die Optimierung eines einzelnen Posts. Für einzelne Plattforminhalte an die vorhandenen Facebook-, Instagram-, TikTok-, YouTube- oder LinkedIn-Skills delegieren.",
-      "tokens": 566,
+      "tokens": 614,
       "discovery_tokens": 111
     },
     {
       "name": "social-platform-algorithm-core",
       "folder": "social-platform-algorithm-core",
       "category": "Content, Kampagnen & Kommunikation",
-      "description": "Analysiert und optimiert Social-Media-Inhalte plattformuebergreifend anhand aktueller belegter Ranking-, Search-, Recommendation-Eligibility-, Originalitaets-, Qualitaets- und Anti-Spam-Signale fuer Facebook, Instagram, TikTok, YouTube und LinkedIn.",
-      "tokens": 0,
-      "discovery_tokens": 0
+      "description": "Analysiert und optimiert Social-Media-Inhalte plattformübergreifend anhand aktueller belegter Ranking-, Search-, Recommendation-Eligibility-, Originalitäts-, Qualitäts- und Anti-Spam-Signale für Facebook, Instagram, TikTok, YouTube und LinkedIn. Verwenden bei Algorithmus-, Reichweiten-, Discovery-, Search-, Hook-, Retention-, Caption-, Video- oder kanalübergreifenden Optimierungsfragen. Trennt Ranking strikt von Monetarisierung und Hypothesen. Keine Reichweitengarantien oder politisch-persuasive Zielgruppenoptimierung.",
+      "tokens": 1761,
+      "discovery_tokens": 138
     },
     {
       "name": "source-verification",
@@ -830,24 +830,24 @@
       "folder": "spoe-parlamentsforensik",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Forensische Deep-Research-Pipeline für das österreichische Parlament mit reproduzierbarer Vollerhebung, Open-Data-API-Abfragen, Coverage-Audit, zeitabhängiger Personen- und Parteiauflösung, Antrags- und Protokollforensik, Widerspruchs- und Positionshistorie sowie Blue-, Red- und Purple-Team-Prüfung. Verwenden bei Parlamentsforensik, Antragsforensik, Widerspruchsanalysen, Promise- und Vote-Tracking, SPÖ-Symmetrietests, Partei- oder Akteursdossiers, regionaler Evidenzanalyse, parlamentarischen Handlungsvorschlägen und strategischer SPÖ-Analyse auf Basis öffentlicher aggregierter Daten. Nicht für einfache politische Faktenfragen, reine Textformulierung oder individualisierte psychografische Wählerprofilierung verwenden.",
-      "tokens": 2991,
+      "tokens": 3121,
       "discovery_tokens": 187
     },
     {
       "name": "ten-separate-images",
       "folder": "ten-separate-images",
       "category": "Spezial- & Hilfsskills",
-      "description": "Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen wie zehn Bilder, 10 Bilder, ten separate images, zehn Varianten, zehn hochgeladene Vorlagen, zehn Poster oder zehn Social Media Motive. Ordnet jede Quelle oder jedes Briefing genau einem Ausgabeslot zu, isoliert Bildreferenzen pro Werkzeugaufruf, verhindert Collagen, Raster, Kontaktbögen, Storyboards und Mehrfachpanels, prüft jede Ausgabe einzeln und beendet den Auftrag erst nach zehn unterschiedlichen gültigen Dateien. Regelt ausschließlich Trennung, Zuordnung, Ausführung und Kontrolle. Inhalt und visueller Stil kommen aus dem Nutzerauftrag oder einem zusätzlich aktiven Fachskill.",
-      "tokens": 1471,
-      "discovery_tokens": 182
+      "description": "Erzeugt oder bearbeitet exakt zehn eigenständige Bilddateien in zehn getrennten, seriellen Slots. Verwenden bei Anfragen wie zehn Bilder, 10 Bilder, ten separate images, zehn Varianten, zehn hochgeladene Vorlagen, zehn Poster oder zehn Social Media Motive. Ordnet jede Quelle oder jedes Briefing genau einem Ausgabeslot zu, isoliert Bildreferenzen pro Werkzeugaufruf, verhindert Collagen, Raster, Kontaktbögen, Storyboards und Mehrfachpanels, prüft jede Ausgabe einzeln und beendet den Auftrag erst nach zehn unterschiedlichen gültigen Dateien. Nicht für zehn native Canva-Dateien verwenden. Regelt ausschließlich Trennung, Zuordnung, Ausführung und Kontrolle. Inhalt und visueller Stil kommen aus dem Nutzerauftrag oder einem zusätzlich aktiven Fachskill.",
+      "tokens": 1601,
+      "discovery_tokens": 193
     },
     {
       "name": "tiktok-content-optimizer",
       "folder": "tiktok-content-optimizer",
       "category": "Content, Kampagnen & Kommunikation",
-      "description": "Optimiert TikTok-Videoideen, Hooks, Skripte, Captions und Search fuer For You und TikTok Search anhand dokumentierter Surface-Signale und trennt Creator-Rewards-Monetarisierung strikt von Ranking.",
-      "tokens": 0,
-      "discovery_tokens": 0
+      "description": "Optimiert TikTok-Videoideen, Hooks, Skripte, Captions und Search für For You und TikTok Search anhand dokumentierter Surface-Signale, früher Aufmerksamkeit, Watch- und Skip-Verhalten, Completion, Query-Relevanz, Originalität und Recommendation Eligibility. Verwenden bei TikTok-, For-You-, Search-, Retention-, Hook-, Caption- oder Videooptimierung. Trennt Creator-Rewards-Monetarisierung strikt von Ranking. Keine FYP-Mythen, erfundenen Signalgewichte oder Reichweitengarantien.",
+      "tokens": 976,
+      "discovery_tokens": 125
     },
     {
       "name": "track-planes-and-ships",
@@ -870,7 +870,7 @@
       "folder": "ui-ux-pro-max",
       "category": "Design, UI/UX & Frontend",
       "description": "Define and implement the UI system for a new interface or broad redesign across web, mobile, or desktop, or perform a requested P0-to-P3 product-wide UI audit. Use when visual direction, information hierarchy, responsive and accessible states, component rules, and frontend stack guidance must be decided together. Do not use for a small polish pass, isolated motion or interaction, shadcn mechanics, guideline-only compliance, or backend, database, infrastructure, and non-UI automation work.",
-      "tokens": 2974,
+      "tokens": 3045,
       "discovery_tokens": 126
     },
     {
@@ -902,7 +902,7 @@
       "folder": "weekly-dossier",
       "category": "Content, Kampagnen & Kommunikation",
       "description": "Erstelle, aktualisiere, verifiziere oder prüfe das interne Robert-Laimer-Wochendossier, sein Quellenbundle, die Qualitätsgates, den PDF-fertigen Dossierkörper oder den getrennten redaktionellen Wochenplan. Verwende den Skill auch zur Diagnose der bestehenden Make-Wochendossier-Pipeline vor der Produktion. Aktuelle Aussagen müssen aus frischen, nachvollziehbaren Quellen stammen.",
-      "tokens": 1111,
+      "tokens": 1394,
       "discovery_tokens": 95
     },
     {
@@ -958,7 +958,7 @@
       "folder": "work-handoff",
       "category": "Automation, CLI & Testing",
       "description": "Erstelle oder prüfe einen selbstständigen, evidenzgebundenen Handoff zwischen Chats, Arbeitssitzungen, Personen oder Agents. Verwenden, wenn Arbeit ohne Kontextverlust fortgesetzt, delegiert oder später wieder aufgenommen werden soll. Der Handoff trennt erledigte Arbeit, bestätigte Entscheidungen, offene Punkte, Evidenz, Berechtigungsgrenzen und die nächste sichere Aktion.",
-      "tokens": 435,
+      "tokens": 881,
       "discovery_tokens": 94
     },
     {
@@ -990,16 +990,16 @@
       "folder": "yeet",
       "category": "Spezial- & Hilfsskills",
       "description": "Use only when the user explicitly asks to stage, commit, push, and open a GitHub pull request in one flow using the GitHub CLI (`gh`).",
-      "tokens": 1738,
+      "tokens": 1989,
       "discovery_tokens": 34
     },
     {
       "name": "youtube-content-optimizer",
       "folder": "youtube-content-optimizer",
       "category": "Content, Kampagnen & Kommunikation",
-      "description": "Optimiert YouTube-Videos und Shorts surface-spezifisch fuer Home, Suggested, Search und Shorts anhand dokumentierter Appeal-, Engagement-, Satisfaction-, AVD-, APV- und Retention-Signale.",
-      "tokens": 0,
-      "discovery_tokens": 0
+      "description": "Optimiert YouTube-Videos und Shorts surface-spezifisch für Home, Suggested, Search und Shorts anhand dokumentierter Appeal-, Engagement-, Satisfaction-, Chose-to-view-, AVD-, APV-, Retention- und Suchsignale. Verwenden bei YouTube-, Shorts-, Titel-, Thumbnail-, Intro-, Retention-, Discovery-, Search- oder Algorithmusfragen. Keine erfundenen Signalgewichte, Uploadzeit-Mythen, Clickbait-Optimierung oder Reichweitengarantien.",
+      "tokens": 955,
+      "discovery_tokens": 112
     }
   ]
 }

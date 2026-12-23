@@ -40,6 +40,7 @@ Der `skill-security-auditor` fungiert als das primäre Sicherheitsgate (P0) für
 
 1. **Statische Struktur-Analyse**:
    Scanne das Zielverzeichnis nach unerwarteten ausführbaren Dateien, Binärdateien (.exe, .dll, .so) oder versteckten Dateien.
+   Beide Scanner melden Binärdateien, Verknüpfungen, versteckte Einträge und unlesbare Dateien selbst. Pfade unten gelten ab dem Wurzelordner der Bibliothek oder des Plugins.
 
 2. **Prompt Injection & Payload Scanning**:
    Führe den Prompt-Injection-Scanner aus:
@@ -49,10 +50,11 @@ Der `skill-security-auditor` fungiert als das primäre Sicherheitsgate (P0) für
    Prüft auf:
    - Zero-Width & BiDi Unicode-Steuerzeichen (`\u200b`, `\u202e`)
    - Bösartige / verdeckte HTML-Kommentare
-   - System Override Direktiven (`ignore previous instructions`, `jailbreak`)
+   - System Override Direktiven (`ignore previous instructions`, `jailbreak`), deutsch und englisch
+   - Treffer in Code-Beispielen erscheinen als `WARN` und brauchen einen kurzen Blick
 
 3. **AST Code Risk Scanning**:
-   Führe den AST-Code-Scanner für alle Skripte (.py, .sh, .ps1) aus:
+   Führe den AST-Code-Scanner aus. Er sieht jede Datei an; Skriptsprachen ohne eigenen Parser (z. B. JavaScript) meldet er zur manuellen Prüfung:
    ```bash
    python skills/skill-security-auditor/scripts/code_scanner.py --path <target_dir> --strict
    ```
@@ -61,7 +63,8 @@ Der `skill-security-auditor` fungiert als das primäre Sicherheitsgate (P0) für
    - `subprocess` mit `shell=True`
    - `os.system()` und ungeschützte Shell-Aufrufe
    - Download-and-pipe Muster (`curl | sh`, `iwr | iex`)
-   - Hartcodierte Secrets und API-Tokens
+   - Hartcodierte Secrets und API-Tokens (der Wert selbst steht nie im Bericht)
+   - Nicht festgelegte Versionen in `requirements*.txt`
 
 4. **Vergabe des Sicherheits-Verdikts**:
    - `PASS`: Keine Befunde der Stufen `CRITICAL` oder `HIGH`. Skill darf registriert/genutzt werden.
@@ -72,6 +75,7 @@ Der `skill-security-auditor` fungiert als das primäre Sicherheitsgate (P0) für
 
 ## Qualitätsgates & Fallbacks
 
+- **Grenze**: Beide Scanner sind Mustersuchen. `PASS` heißt „keine bekannten Muster“, nicht „sicher“. Wer den Skill geschrieben hat, gibt ihn nicht selbst frei.
 - **Strict Mode Gate**: Jedes Vorkommen von `HIGH` oder `CRITICAL` Severity führt automatisch zum Verdikt `FAIL`.
 - **Zero-Trust Fallback**: Kann ein Skript nicht statisch analysiert werden (z. B. Syntaxfehler oder Binärformat), gilt das Zero-Trust-Prinzip (`FAIL`). Keine automatische Aktivierung eines `FAIL`-Kandidaten.
 - **Completeness Gate**: Fehlendes Ziel, fehlende Scanner, nicht lesbare Dateien oder ein abgebrochener Scan sind `FAIL`, nicht `WARN`.

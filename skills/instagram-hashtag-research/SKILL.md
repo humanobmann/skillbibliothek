@@ -7,9 +7,9 @@ description: Recherchiert und bewertet aktuelle Instagram-Hashtags ohne MCP-Serv
 
 ## Ziel
 
-Eine kleine, aktuelle und nachvollziehbar geprüfte Hashtag-Auswahl liefern. Hashtags als semantische Kontext- und Discovery-Signale behandeln, nicht als primaeren Reichweitenhebel. Nicht aus vermeintlichen Algorithmus-Tricks, generischen Generatorlisten oder erfundenen Kennzahlen ableiten.
+Eine kleine, aktuelle und nachvollziehbar geprüfte Hashtag-Auswahl liefern. Hashtags als semantische Kontext- und Discovery-Signale behandeln, nicht als primären Reichweitenhebel. Nicht aus vermeintlichen Algorithmus-Tricks, generischen Generatorlisten oder erfundenen Kennzahlen ableiten.
 
-Instagram-Hardcap gemaess [meta-feed-strategy.md](../social-platform-algorithm-core/references/meta-feed-strategy.md) Abschnitt 4: **maximal 5 Hashtags**. Dieser Cap gilt fuer jede Ausgabe dieses Skills, unabhaengig von Auftragsgroesse oder Nutzerwunsch nach mehr Tags.
+Instagram-Hardcap gemäß [meta-feed-strategy.md](../social-platform-algorithm-core/references/meta-feed-strategy.md) Abschnitt 4: **maximal 5 Hashtags**. Dieser Cap gilt für jede Ausgabe dieses Skills, unabhängig von Auftragsgröße oder Nutzerwunsch nach mehr Tags.
 
 Keine MCP-Server, Docker-Container oder lokalen Dienste voraussetzen. Keine Installation externer Scraper verlangen.
 
@@ -104,7 +104,7 @@ Keine Scheingenauigkeit erzeugen. Ein numerischer Score ist nur ein internes Ord
 
 ### 6. Auswahl bilden
 
-Standardmäßig 3 bis maximal 5 Tags auswählen (Instagram-Hardcap gemaess [meta-feed-strategy.md](../social-platform-algorithm-core/references/meta-feed-strategy.md)). Weniger ausgeben, wenn weniger belastbar sind. Nie mehr als 5 Tags ausgeben, auch bei ausdruecklichem Nutzerwunsch nach mehr.
+Standardmäßig 3 bis maximal 5 Tags auswählen (Instagram-Hardcap gemäß [meta-feed-strategy.md](../social-platform-algorithm-core/references/meta-feed-strategy.md)). Weniger ausgeben, wenn weniger belastbar sind. Nie mehr als 5 Tags ausgeben, auch bei ausdrücklichem Nutzerwunsch nach mehr.
 
 Eine sinnvolle Mischung bevorzugen aus:
 
@@ -113,7 +113,7 @@ Eine sinnvolle Mischung bevorzugen aus:
 - einem Orts- oder Regionstag, falls relevant,
 - einem Ereignis-, Organisations- oder Kampagnentag nur bei belegter Passung.
 
-Keine Kategorie künstlich füllen. Semantische Praezision ist wichtiger als Menge oder vermeintliche Groesse eines Tags.
+Keine Kategorie künstlich füllen. Semantische Präzision ist wichtiger als Menge oder vermeintliche Größe eines Tags.
 
 ## Quellen- und Evidenzregeln
 

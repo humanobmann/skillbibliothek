@@ -154,6 +154,8 @@ Für mechanische Prüfung verwenden:
 python scripts/coverage_audit.py --base <base.json> --partition <part1.json> --partition <part2.json>
 ```
 
+`EMPTY_UNPROVEN` heißt: Die Antwort ist in sich stimmig, aber leer. Das ist kein bestandenes Corpus Gate. Filterwert, Zeitraum und Registry-Hinweis prüfen, dann erneut abfragen.
+
 ## Phase 5: Historische Protokolle korrekt behandeln
 
 XX bis XXV:

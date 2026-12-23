@@ -39,7 +39,7 @@ Vor jedem Entwurf folgende Zeiträume über alle sendenden Systeme prüfen:
 * Versandhistorie ist unvollständig oder liegt außerhalb des CRM
 * Absenderidentität oder Versandstatus ist unbekannt
 
-Das mitgelieferte Skript `scripts/audit_outreach_export.py` kann CSV- oder XLSX-Exporte auf diese Risiken prüfen. Es ersetzt nicht den Liveabgleich mit Threads und CRM.
+Das mitgelieferte Skript `scripts/audit_outreach_export.py` prüft CSV- oder XLSX-Exporte auf diese Risiken, dazu Nachrichten nach Opt-out, Absage oder Bounce, Follow-ups vor Ablauf von sieben Tagen, mehr als zwei Kontakte und mehrere Empfänger je Organisation. Outlook- und HubSpot-Export gemeinsam übergeben (`audit_outreach_export.py outlook.csv hubspot.csv`), sonst fehlen Versandereignisse. Mit `--sender` die bestätigte private Absenderadresse angeben, dann stoppt der Prüfer bei Nachrichten von Vereins- oder Parteikonten. Es ersetzt nicht den Liveabgleich mit Threads und CRM.
 
 ## Kontaktprüfung
 

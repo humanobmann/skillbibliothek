@@ -2,6 +2,7 @@
 """Validate a provider-neutral autonomous agent run contract."""
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -24,7 +25,30 @@ def _positive_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
-def validate(data: dict) -> list[str]:
+def load(path: Path):
+    """Read strict JSON: UTF-8, no duplicate keys, no NaN or Infinity."""
+    def pairs(items):
+        if len({key for key, _ in items}) != len(items):
+            raise ValueError("duplicate keys")
+        return dict(items)
+
+    def constant(name):
+        raise ValueError(f"{name} is not valid JSON")
+
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=pairs, parse_constant=constant)
+
+
+def _text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def validate(data) -> list[str]:
+    if not isinstance(data, dict):
+        return ["manifest must be a JSON object"]
     errors = []
     missing = sorted(REQUIRED - data.keys())
     if missing:
@@ -51,32 +75,54 @@ def validate(data: dict) -> list[str]:
     tool_scope = data.get("tool_scope")
     if not isinstance(tool_scope, list) or not tool_scope:
         errors.append("tool_scope must be a non-empty list of explicitly named tools")
-    elif any(str(t).strip() in {"*", "all", "any"} for t in tool_scope):
+    elif not all(map(_text, tool_scope)):
+        errors.append("tool_scope entries must be non-empty tool names")
+    elif any("*" in t or t.strip().lower() in {"all", "any"} for t in tool_scope):
         errors.append("tool_scope must not use wildcard/all-tool grants")
 
     if data.get("kill_switch") is not True:
         errors.append("kill_switch must be true; every autonomous run needs a tested, externally reachable kill switch")
 
-    if not str(data.get("human_escalation_trigger", "")).strip():
+    if not _text(data.get("human_escalation_trigger")):
         errors.append("human_escalation_trigger must describe when the run stops for human confirmation")
 
     cost_ceiling = data.get("cost_ceiling_usd")
-    if not isinstance(cost_ceiling, (int, float)) or isinstance(cost_ceiling, bool) or cost_ceiling <= 0:
+    if not _number(cost_ceiling) or cost_ceiling <= 0:
         errors.append("cost_ceiling_usd must be a positive number")
 
+    if "agent_name" in data and not _text(data["agent_name"]):
+        errors.append("agent_name must be a non-empty string")
+    return errors
+
+
+def validate_delegation(parent, child) -> list[str]:
+    """A sub-agent inherits at most the scope and budgets of the agent that delegates to it."""
+    errors = [f"parent: {e}" for e in validate(parent)] + [f"child: {e}" for e in validate(child)]
+    if errors:
+        return errors
+    extra = sorted(set(child["tool_scope"]) - set(parent["tool_scope"]))
+    if extra:
+        errors.append("child tool_scope exceeds the parent: " + ", ".join(extra))
+    for field in ("max_iterations", "max_tool_calls", "context_budget_tokens", "cost_ceiling_usd"):
+        if child[field] > parent[field]:
+            errors.append(f"child {field} exceeds the parent")
+    if child["agent_name"].strip() == parent["agent_name"].strip():
+        errors.append("an agent must not delegate to itself")
     return errors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
+    parser.add_argument("--parent", type=Path, help="Run contract of the delegating agent; checks scope and budgets")
     args = parser.parse_args()
     try:
-        data = json.loads(args.manifest.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = load(args.manifest)
+        parent = load(args.parent) if args.parent else None
+    except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"valid": False, "errors": [str(exc)]}))
         return 2
-    errors = validate(data)
+    errors = validate_delegation(parent, data) if args.parent else validate(data)
     print(json.dumps({"valid": not errors, "errors": errors}, indent=2))
     return 0 if not errors else 2
 

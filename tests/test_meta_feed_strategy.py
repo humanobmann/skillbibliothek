@@ -13,34 +13,34 @@ STRATEGY = CORE / "references" / "meta-feed-strategy.md"
 EVIDENCE = CORE / "references" / "evidence-records.json"
 
 REQUIRED_REJECTED_MYTHS = [
-    "Hashtags erhoehen automatisch die Reichweite.",
-    "Facebook bestraft grundsaetzlich jeden externen Link.",
+    "Hashtags erhöhen automatisch die Reichweite.",
+    "Facebook bestraft grundsätzlich jeden externen Link.",
     "Mehr Text im Bild reduziert automatisch die organische Reichweite.",
     "Kommentare sind immer wichtiger als Likes.",
-    "4:5 erhaelt automatisch mehr Reichweite als 1:1.",
+    "4:5 erhält automatisch mehr Reichweite als 1:1.",
     "Meta erkennt KI-Bilder und reduziert deshalb automatisch die Reichweite.",
-    "Bearbeitete Beitraege werden generell bestraft.",
+    "Bearbeitete Beiträge werden generell bestraft.",
     "Das Wort 'Link' im Text reduziert die Reichweite.",
     "Der Link muss in den ersten Kommentar gesetzt werden.",
-    "Die ersten 60 Minuten entscheiden endgueltig ueber die Reichweite eines Posts.",
+    "Die ersten 60 Minuten entscheiden endgültig über die Reichweite eines Posts.",
     "Viele Kommentare bedeuten automatisch hochwertigen Content.",
     "Gesichter erhalten automatisch einen Rankingbonus.",
-    "Alt-Text erzeugt automatisch zusaetzliche Reichweite.",
+    "Alt-Text erzeugt automatisch zusätzliche Reichweite.",
 ]
 
 # Banned prose patterns: these myths may only ever appear inside meta-feed-strategy.md
 # (as explicitly rejected examples) or evidence-records.json (as status="rejected" claims).
 # Anywhere else in a Facebook/Instagram-relevant skill file is a regression.
 BANNED_PATTERNS = [
-    r"hashtags?[^.\n]{0,25}(erh[oö]h(t|en)|boost(en)?)[^.\n]{0,20}reichweite",
+    r"hashtags?[^.\n]{0,25}(erh(ö|oe|o)h(t|en)|boost(en)?)[^.\n]{0,20}reichweite",
     r"(jeder|jede|jedes)\s+externe[rn]?\s+link[^.\n]{0,25}(bestraft|strafe)",
     r"mehr\s+text[^.\n]{0,35}(reduziert|senkt)[^.\n]{0,20}reichweite",
     r"kommentare?\s+(sind|ist)\s+(immer\s+)?wichtiger\s+als\s+likes",
     r"4:5[^.\n]{0,25}(automatisch|garantiert)[^.\n]{0,20}(mehr\s+reichweite|rankingbonus)",
     r"(ki|ai)[- ]?bild[^.\n]{0,35}(automatisch|generell)[^.\n]{0,20}(reduziert|strafe|bestraft|schlechter)",
-    r"bearbeitete\s+beitr[aä]ge[^.\n]{0,25}(generell|automatisch)\s+bestraft",
+    r"bearbeitete\s+beitr(ä|ae|a)ge[^.\n]{0,25}(generell|automatisch)\s+bestraft",
     r"link[^.\n]{0,20}(muss|soll)[^.\n]{0,20}ersten\s+kommentar",
-    r"erste[n]?\s+(60\s+minuten|stunde)[^.\n]{0,35}(entscheid|endgueltig)",
+    r"erste[n]?\s+(60\s+minuten|stunde)[^.\n]{0,35}(entscheid|endg(ü|ue)ltig)",
     r"golden\s+hour",
     r"viele\s+kommentare[^.\n]{0,20}automatisch[^.\n]{0,20}hochwertig",
     r"gesichter?[^.\n]{0,25}automatisch(en)?\s+rankingbonus",

@@ -22,7 +22,7 @@ SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 
 BUNDLES = {
     "skillbibliothek-research": {
-        "version": "1.0.2",
+        "version": "1.0.3",
         "display_name": "Research & Verification",
         "short_description": "Recherche und Faktenprüfung",
         "description": "Gebündelte Skills für Deep Research, Faktenprüfung, Quellenverifikation, Daten- und Rechtsrouting, österreichische Open Data Recherche, Webarchive, Bildherkunft und Intelligence Briefs.",
@@ -45,6 +45,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-osint": {
+        "version": "1.0.1",
         "display_name": "OSINT & Investigations",
         "short_description": "OSINT und Forensik",
         "description": "Gebündelte Skills für rechtmäßige OSINT Recherche, Personen und Firmen, Domains und Infrastruktur, Bild und Geo Verifikation, Netzwerke, öffentliche Leaks, Metadaten, Krypto und investigative Dokumentation.",
@@ -85,7 +86,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-social": {
-        "version": "1.0.2",
+        "version": "1.0.3",
         "display_name": "Social Content",
         "short_description": "Social Content optimieren",
         "description": "Gebündelte Skills für Social Content, Plattformlogik, Content-Systeme, Repurposing, schnelle Humanisierung und wiederverwendbare Schreibprofile für Facebook, Instagram, LinkedIn, TikTok und YouTube.",
@@ -110,7 +111,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-design": {
-        "version": "2.2.0",
+        "version": "2.3.0",
         "display_name": "Design & Visual",
         "short_description": "Canva und Bildproduktion",
         "description": "Gebündelte Skills für Canva Mastervorlagen, getrennte Marken und Konten, Bildproduktion, Autofill, Editorial Design, Affinity und geprüfte visuelle Qualität.",
@@ -132,7 +133,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-development": {
-        "version": "1.0.1",
+        "version": "1.0.2",
         "display_name": "Software Development",
         "short_description": "Software und GitHub",
         "description": "Gebündelte Skills für Softwareentwicklung, GitHub Workflows, Code Review, CI, Browser Tests, PowerShell, React, UI Engineering sowie technische Spezifikationen und Readiness Audits.",
@@ -168,6 +169,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-security": {
+        "version": "1.0.1",
         "display_name": "Security & Platform",
         "short_description": "Security und Plattform",
         "description": "Gebündelte Skills für Security Reviews, Threat Modeling, Ownership, Cloud Native Security, SRE, MLOps, FinOps, Low Code Governance und sichere Agenten Orchestrierung.",
@@ -191,7 +193,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-politik-at": {
-        "version": "1.0.2",
+        "version": "1.0.3",
         "display_name": "Politik Österreich",
         "short_description": "Politik und Parlament AT",
         "description": "Gebündelte Skills für österreichische Politikanalyse, Framing Analyse, Parlamentsforensik, parlamentarische Briefings, das Robert-Laimer-Wochendossier sowie klar zugeordnete politische Projekt und Kommunikationsworkflows.",
@@ -211,6 +213,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-publishing": {
+        "version": "1.0.1",
         "display_name": "Publishing & Writing",
         "short_description": "Schreiben und Publishing",
         "description": "Gebündelte Skills für umfangreiche Dokumententwicklung, Sachbuchrevision, Manifest 2.0, SEO Reviews und PDF Produktionsworkflows.",
@@ -228,7 +231,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-automation": {
-        "version": "1.0.3",
+        "version": "1.0.4",
         "display_name": "Automation & Workflows",
         "short_description": "Automation und Workflows",
         "description": "Gebündelte Skills für Automatisierung, Workflow Routing, Zieldefinition, Prompt Architektur, Arbeitssteuerung, Workspace-Organisation, Plugin-Portfolio-Kontrolle, Action Registers, Handoffs, SOPs, Skill Discovery und Skill Authoring.",
@@ -256,6 +259,7 @@ BUNDLES = {
         ],
     },
     "skillbibliothek-danke-fuer-nichts": {
+        "version": "1.0.1",
         "display_name": "Danke für nichts",
         "short_description": "Buchprojekt Danke für nichts",
         "description": "Projektplugin für die private Autorenkampagne Danke für nichts mit Publishing Audit, Outreach, Content und SEO sowie projektübergreifender Operations Orchestrierung.",

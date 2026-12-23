@@ -36,35 +36,35 @@ RULES = [
         "id": "focus-outline-removed",
         "severity": "high",
         "extensions": {".css", ".scss", ".sass", ".less", ".html", ".tsx", ".jsx", ".vue", ".svelte"},
-        "pattern": re.compile(r"outline\s*:\s*(?:none|0)\s*;", re.I),
+        "pattern": re.compile(r"(?<![\w-])outline\s*:\s*['\"]?(?:none|0)(?:px)?['\"]?\s*(?=[;,}\"']|!important|$)", re.I | re.M),
         "message": "Focus outline is removed. Confirm an equally visible keyboard focus treatment is provided.",
     },
     {
         "id": "clickable-div",
         "severity": "medium",
         "extensions": {".jsx", ".tsx"},
-        "pattern": re.compile(r"<div\b[^>]*\bonClick\s*=", re.I),
+        "pattern": re.compile(r"<div\b(?:=>|[^>])*?\bonClick\s*=", re.I),
         "message": "Clickable div detected. Prefer a semantic button or link unless full keyboard semantics are implemented.",
     },
     {
         "id": "clickable-span",
         "severity": "medium",
         "extensions": {".jsx", ".tsx"},
-        "pattern": re.compile(r"<span\b[^>]*\bonClick\s*=", re.I),
+        "pattern": re.compile(r"<span\b(?:=>|[^>])*?\bonClick\s*=", re.I),
         "message": "Clickable span detected. Prefer a semantic button or link unless full keyboard semantics are implemented.",
     },
     {
         "id": "img-without-alt-html",
         "severity": "high",
         "extensions": {".html", ".htm"},
-        "pattern": re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*>", re.I | re.S),
+        "pattern": re.compile(r"<img\b(?![^>]*(?<![\w-])alt\s*(?:=|/?>))[^>]*>", re.I | re.S),
         "message": "Image without an alt attribute detected. Add meaningful alt text or alt=\"\" for decorative images.",
     },
     {
         "id": "img-without-alt-jsx",
         "severity": "high",
         "extensions": {".jsx", ".tsx"},
-        "pattern": re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*?/?>", re.I | re.S),
+        "pattern": re.compile(r"<img\b(?!(?:=>|[^>])*(?<![\w-])alt\s*=)(?:=>|[^>])*>", re.I | re.S),
         "message": "Image without an alt prop detected. Add meaningful alt text or alt=\"\" for decorative images.",
     },
     {
@@ -129,6 +129,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Static UI lint for common frontend quality risks.")
     parser.add_argument("target", help="File or directory to scan")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    parser.add_argument("--fail-on", choices=("low", "medium", "high"),
+                        help="exit with 1 if a finding has at least this severity")
     args = parser.parse_args()
 
     target = Path(args.target).expanduser().resolve()
@@ -145,6 +147,9 @@ def main() -> int:
             for item in findings:
                 print(f"{item['severity'].upper():6} {item['file']}:{item['line']} [{item['rule']}] {item['message']}")
             print(f"\n{len(findings)} finding(s).")
+    order = ("low", "medium", "high")
+    if args.fail_on and any(order.index(i["severity"]) >= order.index(args.fail_on) for i in findings):
+        return 1
     return 0
 
 

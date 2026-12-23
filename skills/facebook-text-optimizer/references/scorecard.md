@@ -100,4 +100,4 @@ Then provide the improved post when rewriting is in scope.
 
 ## Algorithmus-Fit Zusatzgate
 
-Bei ausdruecklicher Algorithmus- oder Maximaloptimierung innerhalb der bestehenden 100 Punkte zusaetzlich unter Facebook fit pruefen: origineller oder substantial transformierter Mehrwert, klare Themenrelevanz, echter Grund fuer Betrachtungsdauer, legitimer Share-Wert und Vermeidung negativer Spam-/Skip-Signale. Keine erfundenen Gewichte vergeben. Kanonische Regeln und Mythenliste: [meta-feed-strategy.md](../../social-platform-algorithm-core/references/meta-feed-strategy.md).
+Bei ausdrücklicher Algorithmus- oder Maximaloptimierung innerhalb der bestehenden 100 Punkte zusätzlich unter Facebook fit prüfen: origineller oder substantial transformierter Mehrwert, klare Themenrelevanz, echter Grund für Betrachtungsdauer, legitimer Share-Wert und Vermeidung negativer Spam-/Skip-Signale. Keine erfundenen Gewichte vergeben. Kanonische Regeln und Mythenliste: [meta-feed-strategy.md](../../social-platform-algorithm-core/references/meta-feed-strategy.md).

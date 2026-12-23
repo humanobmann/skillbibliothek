@@ -83,7 +83,7 @@ Thema eindeutig benennen, natürlich relevante Begriffe verwenden. Kein Keyword 
 
 ## 4. Hashtags
 
-**Instagram: maximal 5 Hashtags.** Dieser Hard Cap gilt für `instagram-text-optimizer` und `instagram-hashtag-research` gleichermaßen; beide Skills dürfen keine widersprechende Zahl verwenden.
+**Instagram: maximal 5 Hashtags.** Dieser Hard Cap gilt für `instagram-text-optimizer` und `instagram-hashtag-research` gleichermaßen; beide Skills dürfen keine widersprechende Zahl verwenden. Die Grenze gilt seit Dezember 2025 für Beiträge und Reels ([Social Media Today](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/), am 22. Dezember 2026 gesucht; Sekundärquelle).
 
 Hashtags sind primär Kontext, Kategorisierung, Search-/Discovery-Unterstützung — nicht automatischer Reach Booster (rejected claim). Bei Hashtag-Recherche: aktuelle Prüfung durchführen, semantische Passung priorisieren, keine erfundenen Volumen-/Trendwerte, generische Tags (`#viral`, `#fyp`, `#instagood`) nicht zur künstlichen Reichweitenoptimierung nutzen, keine fünf Tags erzwingen, wenn weniger sinnvoll sind. Bevorzugt: Thema, konkreter Sachbegriff, Ort/Region, Ereignis, legitime Kampagne/Organisation.
 

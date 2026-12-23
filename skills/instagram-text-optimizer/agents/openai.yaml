@@ -1,7 +1,8 @@
 interface:
-  display_name: Instagram-Text verbessern
-  short_description: Erstellt kurze Instagram-Captions mit transparenter Länge und
-    verpflichtender aktueller Hashtag-Recherche – ohne Reichweitenversprechen oder
-    Hashtag-Spam.
+  display_name: "Instagram-Text verbessern"
+  short_description: "Kurze Captions mit geprüften Hashtags"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: "Nutze $instagram-text-optimizer, um diese Instagram-Caption zu überarbeiten."
 policy:
   allow_implicit_invocation: true

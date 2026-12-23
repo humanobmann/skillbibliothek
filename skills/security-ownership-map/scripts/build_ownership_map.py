@@ -11,7 +11,7 @@ import json
 import math
 import os
 import re
-import subprocess
+import runpy
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -207,7 +207,7 @@ def load_sensitive_rules(path: str | None) -> list[tuple[str, str, float]]:
     if not path:
         return list(DEFAULT_SENSITIVE_RULES)
     rules: list[tuple[str, str, float]] = []
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, "r", encoding="utf-8-sig") as handle:
         for raw in handle:
             line = raw.strip()
             if not line or line.startswith("#"):
@@ -218,6 +218,8 @@ def load_sensitive_rules(path: str | None) -> list[tuple[str, str, float]]:
             pattern = parts[0]
             tag = parts[1] if len(parts) > 1 and parts[1] else "sensitive"
             weight = float(parts[2]) if len(parts) > 2 and parts[2] else 1.0
+            if not math.isfinite(weight) or weight < 0:
+                raise ValueError(f"sensitive rule for {pattern} needs a finite, non-negative weight")
             rules.append((pattern, tag, weight))
     return rules
 
@@ -340,45 +342,17 @@ def compute_community_owners(
 def run_git_log(
     repo: str, since: str | None, until: str | None, include_merges: bool
 ) -> Iterable[list[str]]:
-    cmd = [
-        "git",
-        "-C",
-        repo,
-        "log",
-        "--name-only",
-        "--no-renames",
-        "--date=iso-strict",
-        "--format=---%n%H%n%P%n%an%n%ae%n%ad%n%cn%n%ce%n%cd",
-    ]
-    if not include_merges:
-        cmd.append("--no-merges")
-    if since:
-        cmd.extend(["--since", since])
-    if until:
-        cmd.extend(["--until", until])
-
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    assert proc.stdout is not None
-
+    # Load the sibling by absolute path, so the caller's directory does not matter.
+    history = runpy.run_path(str(Path(__file__).resolve().with_name("git_history_options.py")))["history_lines"]
     batch: list[str] = []
-    for line in proc.stdout:
-        batch.append(line.rstrip("\n"))
-        if line.rstrip("\n") == "---" and len(batch) > 1:
+    for line in history(repo, since, until, include_merges):
+        batch.append(line)
+        if line == "---" and len(batch) > 1:
             yield batch[:-1]
             batch = ["---"]
 
     if batch:
         yield batch
-
-    stderr = proc.stderr.read() if proc.stderr else ""
-    exit_code = proc.wait()
-    if exit_code != 0:
-        raise RuntimeError(stderr.strip() or "git log failed")
 
 
 def iter_commits(lines: Iterable[list[str]]) -> Iterable[tuple[dict[str, object], list[str]]]:
@@ -416,6 +390,11 @@ def write_csv(path: Path, header: list[str], rows: Iterable[list[str]]) -> None:
         writer.writerow(header)
         for row in rows:
             writer.writerow(row)
+
+
+def add_community_metadata(data: dict, communities: list) -> None:
+    """node_link_data may alias graph.graph, and GraphML accepts only scalars there."""
+    data["graph"] = {**data.get("graph", {}), "community_maintainers": communities}
 
 
 def build_ownership_map(args: argparse.Namespace) -> Path:
@@ -921,8 +900,7 @@ def build_ownership_map(args: argparse.Namespace) -> Path:
                         pass
                     else:
                         data = json_graph.node_link_data(graph_for_json, edges="edges")
-                        data.setdefault("graph", {})
-                        data["graph"]["community_maintainers"] = community_metadata
+                        add_community_metadata(data, community_metadata)
                         json_name = (
                             "cochange.graph.json"
                             if graph_for_json is graph_cochange
@@ -944,7 +922,7 @@ def main() -> int:
     args = parse_args()
     try:
         out_dir = build_ownership_map(args)
-    except RuntimeError as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 

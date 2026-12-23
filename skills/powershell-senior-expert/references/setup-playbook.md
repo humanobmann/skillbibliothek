@@ -74,7 +74,6 @@ Installiere mindestens diese Extensions:
 
 ```powershell
 code --install-extension ms-vscode.PowerShell
-code --install-extension ms-vscode.azure-account
 code --install-extension ms-azuretools.vscode-azureresourcegroups
 code --install-extension eamodio.gitlens
 code --install-extension editorconfig.editorconfig

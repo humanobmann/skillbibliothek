@@ -26,8 +26,8 @@
     {"slot": 8, "function": "close"}
   ],
   "primary_message": "Die Kernaussage von Bild 1.",
-  "first_frame_reason": "Bild 1 erklaert Thema und Konflikt ohne Folgekarte.",
-  "continuation_logic": "Bild 2 vertieft, Bild 3 schliesst.",
+  "first_frame_reason": "Bild 1 erklärt Thema und Konflikt ohne Folgekarte.",
+  "continuation_logic": "Bild 2 vertieft, Bild 3 schließt.",
   "gallery_reason": null,
   "platform_assumption": "Square multi-image composition chosen for robust readability.",
   "verified_on": "2026-09-05",
@@ -43,25 +43,28 @@
 - `trio`: exakt 3 Slots, 1:1
 - `quad`: exakt 4 Slots, 1:1
 - `gallery`: 5 bis 10 Slots
-- `auto`: nur als Planungszustand; vor Bildproduktion in einen konkreten Modus aufloesen
+- `auto`: nur als Planungszustand; vor Bildproduktion in einen konkreten Modus auflösen
 
 ## Designbindung
 
 Jede Facebook-Adaption bleibt an dasselbe Designprofil wie die Masterserie gebunden:
 
-- `design_system` muss mit dem Production Plan uebereinstimmen.
-- `design_reference_profile` muss mit dem Production Plan uebereinstimmen.
+- `design_system` muss mit dem Production Plan übereinstimmen.
+- `design_reference_profile` muss mit dem Production Plan übereinstimmen.
 - `design_lock` muss `true` sein.
 - 1:1 Varianten werden neu komponiert, aber nicht stilistisch neu erfunden.
-- Ivory, Signalrot, Graphit, grosse Grotesk-Typografie und das grafische Signal bleiben sichtbar.
+- Ivory, Signalrot, Graphit, große Grotesk-Typografie und das grafische Signal bleiben sichtbar.
 
 ## Regeln
 
 - `primary_slot` muss in `selected_slots` enthalten sein.
 - `sequence` muss dieselben Slots genau einmal enthalten.
 - `image_tool_only` muss `true` sein.
-- Pair, Trio und Quad muessen 1:1 verwenden.
-- Single standardmaessig 4:5.
-- Gallery braucht `gallery_reason` mit konkreter Begruendung.
-- Bei Gallery duerfen zentrale unverzichtbare Aussagen nicht nur in spaeten Slots liegen.
-- `safe_zone_profile` muss zum Seitenverhaeltnis passen: `feed_4x5` fuer 4:5, `square_1x1` fuer 1:1.\n- `safe_area_px` muss mindestens die Werte aus `platform-safe-zones.md` einhalten.\n- `recompose_not_crop` muss `true` sein.\n- `official_platform_safe_zone` muss `false` sein.
+- Pair, Trio und Quad müssen 1:1 verwenden.
+- Single standardmäßig 4:5.
+- Gallery braucht `gallery_reason` mit konkreter Begründung.
+- Bei Gallery dürfen zentrale unverzichtbare Aussagen nicht nur in späten Slots liegen.
+- `safe_zone_profile` muss zum Seitenverhältnis passen: `feed_4x5` für 4:5, `square_1x1` für 1:1.
+- `safe_area_px` muss mindestens die Werte aus `platform-safe-zones.md` einhalten.
+- `recompose_not_crop` muss `true` sein.
+- `official_platform_safe_zone` muss `false` sein.

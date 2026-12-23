@@ -15,6 +15,8 @@ Do not force every Skill or plugin into every surface. Make portable logic avail
 
 ## Surface routing
 
+Since 14 December 2026 the former Work tools are part of every ChatGPT conversation; the change is still rolling out, and Enterprise starts in beta. Codex stays separate in the desktop app. Where the user already has the combined version, read "Chat" below as a conversation on Instant and "Work" as the same conversation at Medium reasoning or higher, and do not send the user to a Work tab. Sources: `references/api_reference.md`.
+
 Route by task type:
 
 - Use Chat for quick questions, decisions, short research, brainstorming, drafting, image generation and lightweight connected-app actions.

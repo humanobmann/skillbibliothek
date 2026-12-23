@@ -1,0 +1,6 @@
+interface:
+  display_name: "TikTok-Inhalt verbessern"
+  short_description: "Hook, Skript und Caption für TikTok"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: "Nutze $tiktok-content-optimizer, um dieses TikTok-Skript zu überarbeiten."

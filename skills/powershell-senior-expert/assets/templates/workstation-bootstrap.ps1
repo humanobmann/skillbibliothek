@@ -72,7 +72,6 @@ function Install-RequiredModule {
 if (Get-Command code -ErrorAction SilentlyContinue) {
     @(
         'ms-vscode.PowerShell'
-        'ms-vscode.azure-account'
         'ms-azuretools.vscode-azureresourcegroups'
         'eamodio.gitlens'
         'editorconfig.editorconfig'

@@ -125,19 +125,23 @@ clone. The actual work happens locally.
 
 ## Scanning properly
 
+**Gate:** scan only repositories and organisations that are your own or that a written order names. Record target,
+authority and end date first (`journalistic-osint-governance`, `case_gate.py`).
+
 Mirror-clone, then run both scanners — their detector sets and false-positive
 profiles differ and neither is a superset. Then pickaxe the strings they have no
 detector for: internal domains, cloud account IDs, hostnames from config files.
 
 ```bash
-trufflehog git file://./repo.git
-gitleaks detect --source=. -v
+# --no-verification: without it every candidate is tried at the provider
+trufflehog git file://./repo.git --no-verification
+gitleaks git --redact -v .
 git log --all --source -S'internal.example.com' --oneline
 git log --all --diff-filter=D --name-only --format='%H %aI %an'
 ```
 
 **One warning about verification.** TruffleHog can confirm a candidate is live
-by calling the provider's API with it. That is an interaction with a third party
+by calling the provider's API with it, and it does so by default. That is an interaction with a third party
 using someone else's credential, and it writes to their logs. Inside an
 authorized assessment it is normally expected. Outside one, do not.
 

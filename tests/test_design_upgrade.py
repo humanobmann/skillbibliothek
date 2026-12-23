@@ -45,13 +45,15 @@ def test_content_fidelity_and_production_handoff():
         assert token in director, token
 
 
-def test_offline_wizard_eight_steps_without_remote_dependencies():
+def test_offline_wizard_adaptive_steps_without_remote_dependencies():
     wizard = (SKILLS / "guided-design-brief" / "assets" /
               "Designbrief-Wizard.html").read_text(encoding="utf-8")
     assert wizard.lower().startswith("<!doctype html>")
     assert 'lang="de-AT"' in wizard
-    assert wizard.count("kind:'choose'") == 6
-    assert wizard.count("kind:'text'") == 2
+    # Ten possible steps: six choices and four free-text answers; flow() picks per job.
+    assert len(re.findall(r"(?m)^ \w+:\{title:.*\bopts:\[", wizard)) == 6
+    assert len(re.findall(r"(?m)^ \w+:\{title:.*\bkind:'text'", wizard)) == 4
+    assert "function flow()" in wizard
     assert "navigator.clipboard" in wizard and "JSON.stringify" in wizard
     assert "LOCKED" in wizard and "Auto entscheiden" in wizard
     assert not re.search(r"<(?:script|link)[^>]+\b(?:src|href)\s*=", wizard, re.I)
@@ -67,9 +69,13 @@ def test_design_router_keeps_existing_specialist_workflows():
 
 def test_wizard_keeps_audit_from_implying_create():
     html=(SKILLS/"guided-design-brief"/"assets"/"Designbrief-Wizard.html").read_text(encoding="utf-8")
-    assert "mode==='AUDIT'" in html
-    assert "Erzeuge keine neue Grafik" in html
+    # An audit is never asked for style, wording or an output file.
+    assert "if(j!=='AUDIT')steps.push('output')" in html
+    assert "if(!['AUDIT'].includes(j))steps.push('copy')" in html
+    assert "if(!['AUDIT','EDIT'].includes(j))steps.push('style')" in html
+    assert "Führe bei AUDIT keine unbestellte Gestaltung durch" in html
     assert "Ausführungsmodus:" in html
-    assert "alert('Bitte die Kernaussage" in html
-    assert "data[s.key]=$('answer').value;" in html
-    assert "data[s.key]=$('answer').value.trim()" not in html
+    # The core message is mandatory, and answers are stored without trimming.
+    assert "Bitte beschreibe kurz das Ziel oder die zentrale Aussage." in html
+    assert "state[key]=$('textAnswer').value}" in html
+    assert "$('textAnswer').value.trim()" not in html

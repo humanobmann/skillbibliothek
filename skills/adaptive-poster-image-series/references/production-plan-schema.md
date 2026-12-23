@@ -22,10 +22,10 @@
     "official_platform_safe_zone": false
   },
   "creative_direction": {
-    "design_intent": "Eine fertig gestaltete Editorialserie mit grosser Typografie, warmer Ivory-Grundflaeche, Signalrot und integriertem thematischem Bildraum.",
+    "design_intent": "Eine fertig gestaltete Editorialserie mit großer Typografie, warmer Ivory-Grundfläche, Signalrot und integriertem thematischem Bildraum.",
     "visual_voice": ["editorial", "credible", "bold", "precise", "human"],
-    "image_direction": "Thematisch konkrete Fotografie oder Grafik als Teil eines vollstaendig gestalteten Posters, niemals Rohfoto.",
-    "typography_direction": "Sehr grosse moderne Grotesk-Typografie, linksbuendig, mit klarer Hierarchie und kontrollierten Zeilenumbruechen.",
+    "image_direction": "Thematisch konkrete Fotografie oder Grafik als Teil eines vollständig gestalteten Posters, niemals Rohfoto.",
+    "typography_direction": "Sehr große moderne Grotesk-Typografie, linksbündig, mit klarer Hierarchie und kontrollierten Zeilenumbrüchen.",
     "palette_direction": "Warm Ivory, Signalrot und dunkles Graphit als verbindliche Referenz-DNA.",
     "austria_strategy": "contextual_not_symbolic",
     "reference_strategy": "principles_not_copy",
@@ -62,7 +62,7 @@
       "render_strategy": "photo_editorial",
       "design_variant": "oversize_keyword_photo",
       "motif_type": "architecture",
-      "subject": "Eine glaubwuerdige thematisch passende oesterreichische oder mitteleuropaeische Szene.",
+      "subject": "Eine glaubwürdige thematisch passende österreichische oder mitteleuropäische Szene.",
       "layout_family": "editorial-split",
       "negative_space": "upper-left",
       "focus_x": 0.65,
@@ -79,8 +79,8 @@
       "hero_clearance_percent": 8,
       "motif_crop_reserve_percent": 12,
       "source_inside_safe_area": true,
-      "design_brief": "Fertiges 4:5 Editorialposter im verbindlichen Ivory-Rot-Graphit-Referenzdesign. Grosse linksausgerichtete Headline im oberen Bereich, thematisches Foto darunter, rote geschwungene Signalform als Verbindung. Kein Rohfoto und kein Platzhalter fuer spaetere Schrift.",
-      "image_brief": "Ein einzelnes vollstaendig gestaltetes 4:5 Social-Media-Editorialmotiv mit fertiger Typografie, sichtbarer Grafikgestaltung und thematisch glaubwuerdigem Bildraum.",
+      "design_brief": "Fertiges 4:5 Editorialposter im verbindlichen Ivory-Rot-Graphit-Referenzdesign. Große linksausgerichtete Headline im oberen Bereich, thematisches Foto darunter, rote geschwungene Signalform als Verbindung. Kein Rohfoto und kein Platzhalter für spätere Schrift.",
+      "image_brief": "Ein einzelnes vollständig gestaltetes 4:5 Social-Media-Editorialmotiv mit fertiger Typografie, sichtbarer Grafikgestaltung und thematisch glaubwürdigem Bildraum.",
       "risk_overclaim": false,
       "alt_text": "Beschreibung des fertig gestalteten Editorialmotivs und seiner sichtbaren Kernaussage."
     }
@@ -88,7 +88,7 @@
 }
 ```
 
-`slots` muss exakt zehn Eintraege enthalten.
+`slots` muss exakt zehn Einträge enthalten.
 
 ## Pflichtwerte `job`
 
@@ -98,18 +98,18 @@
 - `factual_mode`: Boolean
 - `branding_mode`: `none` oder `user_provided`
 - `output_count`: exakt `10`
-- `aspect_ratio`: standardmaessig `4:5`
+- `aspect_ratio`: standardmäßig `4:5`
 - `image_tool_only`: exakt `true`
 - `design_system`: exakt `civic_editorial_red_ivory`
-- `design_lock`: exakt `true`, ausser der Nutzer verlangt ausdruecklich einen anderen Stil
+- `design_lock`: exakt `true`, außer der Nutzer verlangt ausdrücklich einen anderen Stil
 - `design_required`: exakt `true`
 - `raw_photo_forbidden`: exakt `true`
-- `safe_zone_profile`: exakt `feed_4x5` fuer die Masterserie
+- `safe_zone_profile`: exakt `feed_4x5` für die Masterserie
 - `safe_zone_contract`: exakt `internal_conservative_v1`
 - `official_platform_safe_zone`: exakt `false`; die Werte sind interne konservative Produktionsreserven
 - `creative_direction.design_reference_mode`: exakt `anchored`
 - `creative_direction.design_reference_profile`: exakt `austria-editorial-civic-v1`
-- `creative_direction.style_anchor_assets`: exakt die drei gebuendelten Stilanker
+- `creative_direction.style_anchor_assets`: exakt die drei gebündelten Stilanker
 
 ## Render Strategies
 
@@ -120,7 +120,7 @@
 - `provided_image_edit`
 - `template_edit`
 
-Alle Strategien erzeugen das finale Bild ausschliesslich mit `image_gen`. Auch `photo_editorial` bedeutet fertiges Poster, niemals Rohfoto.
+Alle Strategien erzeugen das finale Bild ausschließlich mit `image_gen`. Auch `photo_editorial` bedeutet fertiges Poster, niemals Rohfoto.
 
 ## Design Variants
 
@@ -131,7 +131,7 @@ Alle Strategien erzeugen das finale Bild ausschliesslich mit `image_gen`. Auch `
 - `typographic_signal`
 - `quiet_close_poster`
 
-Alle Varianten muessen die gleiche Referenz-DNA aus Ivory, Signalrot, Graphit, grosser Grotesk-Typografie und einer klaren grafischen Signalform erhalten.
+Alle Varianten müssen die gleiche Referenz-DNA aus Ivory, Signalrot, Graphit, großer Grotesk-Typografie und einer klaren grafischen Signalform erhalten.
 
 ## Layoutfamilien
 
@@ -148,7 +148,7 @@ Alle Varianten muessen die gleiche Referenz-DNA aus Ivory, Signalrot, Graphit, g
 
 ## Pflichtwerte pro Slot
 
-Jeder Slot braucht zusaetzlich zu Inhalt und Layout:
+Jeder Slot braucht zusätzlich zu Inhalt und Layout:
 
 - `design_variant`
 - `design_required=true`
@@ -163,29 +163,29 @@ Jeder Slot braucht zusaetzlich zu Inhalt und Layout:
 - `source_inside_safe_area=true`
 - `design_brief` mit konkreter Typografie, Bildintegration und grafischem Element
 
-Ein `design_brief` darf nicht nur `freie Textzone`, `Negativraum fuer Text` oder `Foto mit Platz fuer Schrift` verlangen. Fuer 4:5 Master gelten zusaetzlich die verbindlichen internen Sicherheitsbereiche aus [platform-safe-zones.md](platform-safe-zones.md): 100 px links/rechts, 100 px oben, 120 px unten bei 1080 x 1350, mit keiner kritischen Information innerhalb der aeussersten 40 px. Hero-Elemente brauchen mindestens acht Prozent optische Reserve; zentrale Motive mindestens zwoelf Prozent Crop-Reserve.
+Ein `design_brief` darf nicht nur `freie Textzone`, `Negativraum für Text` oder `Foto mit Platz für Schrift` verlangen. Für 4:5 Master gelten zusätzlich die verbindlichen internen Sicherheitsbereiche aus [platform-safe-zones.md](platform-safe-zones.md): 100 px links/rechts, 100 px oben, 120 px unten bei 1080 x 1350, mit keiner kritischen Information innerhalb der äußersten 40 px. Hero-Elemente brauchen mindestens acht Prozent optische Reserve; zentrale Motive mindestens zwölf Prozent Crop-Reserve.
 
 ## Sichtbarer Text
 
-`headline_lines` enthaelt ein bis vier bewusst gesetzte Zeilen. Zusammengefuegt muessen sie exakt `headline` ergeben.
+`headline_lines` enthält ein bis vier bewusst gesetzte Zeilen. Zusammengefügt müssen sie exakt `headline` ergeben.
 
-`source_label` ist optional und kurz zu halten. Keine langen URLs oder vollstaendigen Literaturangaben in das Bild zwingen.
+`source_label` ist optional und kurz zu halten. Keine langen URLs oder vollständigen Literaturangaben in das Bild zwingen.
 
-Das Bildtool darf keine zusaetzlichen Woerter erfinden.
+Das Bildtool darf keine zusätzlichen Wörter erfinden.
 
 ## Claims
 
-Factual Mode: `fact`, `auditor_finding`, `attributed_statement` und `quote` brauchen verifizierte Claim-IDs. Zahlen im sichtbaren Text muessen in den verknuepften Claims vorkommen.
+Factual Mode: `fact`, `auditor_finding`, `attributed_statement` und `quote` brauchen verifizierte Claim-IDs. Zahlen im sichtbaren Text müssen in den verknüpften Claims vorkommen.
 
 ## Serienvariation
 
 Bei `theme` und `ten_texts` normalerweise:
 
-- mindestens fuenf Layoutfamilien
+- mindestens fünf Layoutfamilien
 - keine Layoutfamilie mehr als dreimal
 - mindestens zwei Render Strategies, wenn inhaltlich sinnvoll
 - mindestens drei unterschiedliche Motivtypen oder grafische Hauptideen
 - mindestens drei Design Variants
-- `strong` nur fuer wenige dramaturgische Peaks
+- `strong` nur für wenige dramaturgische Peaks
 
 Variation darf die verbindliche Referenz-DNA nicht aufbrechen.

@@ -51,7 +51,11 @@ def main() -> int:
     parser.add_argument("--sources-json", type=Path)
     parser.add_argument("--briefs-json", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--force", action="store_true", help="replace an existing manifest and its progress")
     args = parser.parse_args()
+    if args.output.exists() and not args.force:
+        parser.error(f"{args.output} exists and may hold finished slots; check it with "
+                     "validate_plan.py --status or use --force")
 
     try:
         sources = load_list(args.sources_json, "sources")

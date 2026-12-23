@@ -299,7 +299,7 @@ def validate_agent_files(target_root: Path) -> list[MigrationReportItem]:
     for agent_file in sorted(agents_root.glob("*.toml")):
         relative_path = agent_file.relative_to(target_root)
         try:
-            parsed = tomllib.loads(agent_file.read_text())
+            parsed = tomllib.loads(agent_file.read_text(encoding="utf-8-sig"))
         except tomllib.TOMLDecodeError as exc:
             report_items.append(
                 MigrationReportItem("error", relative_path, f"invalid TOML: {exc}.")

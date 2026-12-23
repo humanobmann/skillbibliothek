@@ -76,6 +76,12 @@ Return one of:
 
 For `BLOCK` and `NOT SCANNED`, state the exact missing control, tool, permission, or verification step.
 
+### Deterministic decision
+
+Record the review as JSON and let `scripts/gate_decision.py review.json` (relative to this Skill) derive the result. It reads one file, writes nothing and calls no service. Format and rules: `references/gate-record.md`.
+
+The script never upgrades a gap to a pass: a check without evidence blocks, an unavailable scanner stays `NOT SCANNED`, the author cannot review or accept a risk in their own change, and evidence for another artifact hash does not count after the change was edited. A `PASS` states only that the recorded checks are complete. It is not a release approval.
+
 ## Release ordering
 
 Use this order for substantive code changes:

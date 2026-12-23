@@ -1,13 +1,13 @@
 # Workflow State, Idempotenz und Wiederaufnahme
 
-## Wann State fuehren
+## Wann State führen
 
 Nur wenn mindestens eines gilt:
 
 * mehr als zwei materielle Handoffs
 * mindestens ein externer Write geplant
 * Unterbrechung/Wiederaufnahme realistisch
-* mehrere Systeme muessen abgeglichen werden
+* mehrere Systeme müssen abgeglichen werden
 * hoher Risikostatus
 
 ## Minimaler Work State
@@ -34,20 +34,20 @@ Keine umfangreiche interne Projektdatenbank erzeugen.
 
 Fehlerpfade: `blocked`, `partial`, `unknown_write_state`.
 
-Ein Schritt darf erst `verified` werden, wenn sein fachliches Ergebnis oder externer Effekt ausreichend bestaetigt ist.
+Ein Schritt darf erst `verified` werden, wenn sein fachliches Ergebnis oder externer Effekt ausreichend bestätigt ist.
 
 ## Idempotenz
 
-Vor wiederholbarem Write einen fachlich geeigneten Idempotenzschluessel bilden, zum Beispiel aus Zielsystem + Zielobjekt + normalisierter Aktion + externer Referenz. Vor Neuanlage nach bestehendem Objekt suchen, wenn Duplikate plausibel und relevant sind.
+Vor wiederholbarem Write einen fachlich geeigneten Idempotenzschlüssel bilden, zum Beispiel aus Zielsystem + Zielobjekt + normalisierter Aktion + externer Referenz. Vor Neuanlage nach bestehendem Objekt suchen, wenn Duplikate plausibel und relevant sind.
 
 Bei `unknown_write_state` zwingend Readback oder Suche vor Retry.
 
 ## Handoff Packet
 
-Nur uebergeben:
+Nur übergeben:
 
 1. Teilschrittziel
-2. relevante bestaetigte Eingaben
+2. relevante bestätigte Eingaben
 3. Claim-/Quellenstatus
 4. Rolle und Datenklasse
 5. erlaubte externe Aktion/Autorisierung
@@ -59,11 +59,11 @@ Keine kompletten Rohdaten, wenn minimierte Zusammenfassung reicht.
 ## Wiederaufnahme
 
 1. letzte verifizierte Aktion identifizieren
-2. aktuellen Zielsystemzustand lesen, wenn er sich geaendert haben koennte
+2. aktuellen Zielsystemzustand lesen, wenn er sich geändert haben könnte
 3. erledigte Writes nicht wiederholen
-4. Quellen-/Claimstatus auf Aktualitaet pruefen, wenn zeitkritisch
+4. Quellen-/Claimstatus auf Aktualität prüfen, wenn zeitkritisch
 5. Blocker aktualisieren
-6. beim naechsten sicheren Schritt fortsetzen
+6. beim nächsten sicheren Schritt fortsetzen
 
 ## Abschluss
 

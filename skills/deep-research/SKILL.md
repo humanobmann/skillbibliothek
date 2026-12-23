@@ -50,7 +50,7 @@ Example:
 ```
 Topic: "AI in healthcare"
 Initial searches:
-- "AI healthcare applications 2024"
+- "AI healthcare applications [current year]"
 - "artificial intelligence medical diagnosis"
 - "healthcare AI market trends"
 
@@ -69,7 +69,7 @@ For each important dimension identified, conduct targeted research:
 
 1. **Specific Queries**: Search with precise keywords for each subtopic
 2. **Multiple Phrasings**: Try different keyword combinations and phrasings
-3. **Fetch Full Content**: Use `web_fetch` to read important sources in full, not just snippets
+3. **Fetch Full Content**: Use the host's page-reading tool to read important sources in full, not just snippets
 4. **Follow References**: When sources mention other important resources, search for those too
 
 Example:
@@ -95,7 +95,7 @@ Ensure comprehensive coverage by seeking diverse information types:
 | **Facts & Data** | Concrete evidence | "statistics", "data", "numbers", "market size" |
 | **Examples & Cases** | Real-world applications | "case study", "example", "implementation" |
 | **Expert Opinions** | Authority perspectives | "expert analysis", "interview", "commentary" |
-| **Trends & Predictions** | Future direction | "trends 2024", "forecast", "future of" |
+| **Trends & Predictions** | Future direction | "trends [current year]", "forecast", "future of" |
 | **Comparisons** | Context and alternatives | "vs", "comparison", "alternatives" |
 | **Challenges & Criticisms** | Balanced view | "challenges", "limitations", "criticism" |
 
@@ -130,7 +130,7 @@ Before proceeding to content generation, verify:
 ```
 # Be specific with context
 ❌ "AI trends"
-✅ "enterprise AI adoption trends 2024"
+✅ "enterprise AI adoption trends [current year]"
 
 # Include authoritative source hints
 "[topic] research paper"
@@ -142,17 +142,17 @@ Before proceeding to content generation, verify:
 "[topic] statistics"
 "[topic] expert interview"
 
-# Use temporal qualifiers — always use the ACTUAL current year from <current_date>
-"[topic] 2026"   # ← replace with real current year, never hardcode a past year
+# Use temporal qualifiers — always use the actual current year
+"[topic] [current year]"   # never hardcode a year from memory
 "[topic] latest"
 "[topic] recent developments"
 ```
 
 ### Temporal Awareness
 
-**Always check `<current_date>` in your context before forming ANY search query.**
+**Establish today's date before forming ANY search query**, from the host's context or its clock. If neither gives a date, say so and do not guess.
 
-`<current_date>` gives you the full date: year, month, day, and weekday (e.g. `2026-02-28, Saturday`). Use the right level of precision depending on what the user is asking:
+The examples below assume that today is 2026-02-28, a Saturday. Use the right level of precision depending on what the user is asking:
 
 | User intent | Temporal precision needed | Example query |
 |---|---|---|
@@ -169,9 +169,9 @@ Before proceeding to content generation, verify:
 ❌ User asks "what's new in tech today" → searching `"new technology 2026"` → misses today's news
 ✅ User asks "what's new in tech today" → searching `"new technology February 28 2026"` + `"tech news today Feb 28"` → gets today's results
 
-### When to Use web_fetch
+### When to read the full page
 
-Use `web_fetch` to read full content when:
+Tool names differ between hosts (`web_fetch`, `open`, a browser). Use whichever is available to read the full content when:
 - A search result looks highly relevant and authoritative
 - You need detailed information beyond the snippet
 - The source contains data, case studies, or expert analysis
@@ -212,5 +212,27 @@ After completing research, you should have:
 3. Real-world examples and case studies
 4. Expert perspectives and authoritative sources
 5. Current trends and relevant context
+
+## Evidence workspace for long or resumable research
+
+If the host can run Python, `scripts/collector.py` keeps the ledger in `.research/` (standard library, local files only):
+
+```
+python scripts/collector.py init --topic "..." --questions "..." "..."
+python scripts/collector.py add --topic "..." --sub-q Q1 --url https://... --raw "exact passage" --claim "..." --tier 1 --collector researcher
+python scripts/collector.py link --id EVID-0001 --supports EVID-0002
+python scripts/collector.py assess --id EVID-0001 --verdict VERIFIED --by reviewer --reason "..."
+python scripts/collector.py gap --sub-q Q1 --source "register X" --reason "login required"
+python scripts/collector.py question --sub-q Q1 --status ANSWERED
+python scripts/collector.py status
+python scripts/collector.py report
+```
+
+- **Resume:** run `status` first. A second `init` with the same topic continues the plan and only adds new questions; it never overwrites evidence.
+- **Roles:** the collecting role cannot assess its own evidence. `VERIFIED` needs supporting evidence from another host, at least one tier 1 or 2 source and no linked contradiction. Different hosts are the minimum, not proof of independence: check whether both repeat the same origin.
+- **No access:** record paywalled, blocked or missing sources with `gap`. They appear in the report and never count as evidence.
+- Link contradictions with `link --contradicts`. The report lists them, and it does not claim that none exist when none are linked.
+
+Tiers: 1 primary source, 2 established institution or peer-reviewed work, 3 named reporting, 4 anything else.
 
 Only then proceed to content generation. Keep an evidence ledger containing query, source URL, retrieval date, claim supported, and confidence. Do not present search snippets as proof, fabricate citations, or exceed the scope of the collected evidence.
